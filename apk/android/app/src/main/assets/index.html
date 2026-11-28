@@ -438,7 +438,7 @@ function queueFirebaseSync(){
 }
 async function firebasePullNow(){
   if(!firebaseUser||!firebaseDb){showFirebaseError('Hãy đăng nhập Firebase trước.');return;}
-  if(!confirm('Tải dữ liệu hiện có trên Firebase về thiết bị này? Dữ liệu hiện tại trong IndexedDB sẽ được thay thế. Hãy bảo đảm đã sao lưu nếu cần.'))return;
+  if(!await askConfirm('Tải dữ liệu Cloud?', 'Đây là thao tác tải toàn bộ dữ liệu Cloud hiện có về thiết bị và thay thế dữ liệu IndexedDB. Không thực hiện nếu chưa có backup JSON mới nhất.', 'Tải toàn bộ', true))return;
   try{
     cloudReady=false;
     const ref=firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid));
@@ -466,7 +466,7 @@ async function firebasePullNow(){
 }
 async function firebaseSyncNow(){
   if(!firebaseUser||!firebaseDb){showFirebaseError('Hãy đăng nhập Firebase trước.');return;}
-  if(!confirm('Ghi toàn bộ dữ liệu đang có trên thiết bị lên Firebase? Nếu Cloud đang có dữ liệu mới hơn, thao tác này sẽ ghi đè Cloud. Hãy tải Cloud trước nếu chưa chắc chắn.'))return;
+  if(!await askConfirm('Đồng bộ dữ liệu lên Cloud?', 'Thao tác sẽ ghi toàn bộ dữ liệu trên thiết bị lên Firebase và có thể ghi đè dữ liệu Cloud mới hơn. Hãy chắc chắn thiết bị này đang có bộ dữ liệu chuẩn.', 'Đồng bộ lên Cloud', true))return;
   try{
     await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(S);
     fbUsageRecord('up','Ghi đồng bộ thủ công',fbByteSize(S));
@@ -851,8 +851,26 @@ function refresh(){
 }
 
 /* ================== MODAL & PANEL THAO TÁC ERP ================== */
+let modalDecisionResolve=null;
 function showModal(h){$('#modalBody').innerHTML=h;$('#modal').classList.remove('hidden');$('#modal').classList.add('flex');}
-function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('flex');}
+function closeModal(){
+  $('#modal').classList.add('hidden');$('#modal').classList.remove('flex');
+  if(modalDecisionResolve){const done=modalDecisionResolve;modalDecisionResolve=null;done(false);}
+}
+function resolveModalConfirm(value){
+  const done=modalDecisionResolve;modalDecisionResolve=null;
+  $('#modal').classList.add('hidden');$('#modal').classList.remove('flex');
+  if(done)done(!!value);
+}
+function askConfirm(title,message,confirmLabel='Xác nhận',danger=false){
+  return new Promise(resolve=>{
+    modalDecisionResolve=resolve;
+    showModal(`<div class="p-4 sm:p-5 max-w-lg mx-auto">
+      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-lg font-extrabold text-slate-900">${esc(title)}</div><div class="text-sm text-slate-600 mt-2 whitespace-pre-line leading-6">${esc(message)}</div></div><button class="btn min-w-11 min-h-11" onclick="resolveModalConfirm(false)" aria-label="Đóng">✕</button></div>
+      <div class="flex gap-2 mt-5"><button class="btn flex-1 min-h-11" onclick="resolveModalConfirm(false)">Hủy</button><button class="btn ${danger?'btn-red':'btn-primary'} flex-1 min-h-11" onclick="resolveModalConfirm(true)">${esc(confirmLabel)}</button></div>
+    </div>`);
+  });
+}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
@@ -1511,24 +1529,28 @@ function openVehicleDetail(key, focusVisitId){
 
 function editViewerInfo(key){
   const v=S.vehicles[key];if(!v){toast('Không tìm thấy hồ sơ xe');return;}
-  const fields=[
-    ['depot','DEPOT'],['cvdv','CVDV PHỤ TRÁCH'],['solution','GIẢI PHÁP'],['expectedCompletion','NGÀY DỰ KIẾN HOÀN THÀNH']
-  ];
+  showModal(`<div class="p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-extrabold text-slate-900">Sửa thông tin Viewer · ${esc(key)}</h3><p class="text-sm text-slate-500 mt-1">Cập nhật trực tiếp vào hồ sơ xe. Để trống trường nếu muốn xóa nội dung.</p></div><button class="btn min-w-11 min-h-11" onclick="closeModal()">✕</button></div>
+    <div class="grid grid-cols-1 gap-3 mt-4">
+      <div><label class="block text-sm font-semibold mb-1">DEPOT</label><input id="viewer_depot" class="inp min-h-11" value="${esc(v.depot||'')}" placeholder="Nhập Depot"></div>
+      <div><label class="block text-sm font-semibold mb-1">CVDV PHỤ TRÁCH</label><input id="viewer_cvdv" class="inp min-h-11" value="${esc(v.cvdv||'')}" placeholder="Nhập CVDV phụ trách"></div>
+      <div><label class="block text-sm font-semibold mb-1">GIẢI PHÁP</label><textarea id="viewer_solution" class="inp" rows="3" placeholder="Nhập giải pháp">${esc(v.solution||'')}</textarea></div>
+      <div><label class="block text-sm font-semibold mb-1">NGÀY DỰ KIẾN HOÀN THÀNH</label><input id="viewer_expected" class="inp min-h-11" type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(v.expectedCompletion||'')?esc(v.expectedCompletion):''}" placeholder="Chọn ngày"></div>
+    </div>
+    <div class="flex flex-col-reverse sm:flex-row gap-2 mt-5"><button class="btn btn-primary min-h-11 flex-1" onclick="saveViewerInfo('${esc(key)}')">💾 Lưu thông tin</button><button class="btn min-h-11" onclick="closeModal()">Hủy</button></div>
+  </div>`);
+}
+function saveViewerInfo(key){
+  const v=S.vehicles[key];if(!v){closeModal();toast('Không tìm thấy hồ sơ xe');return;}
+  const fields=[['depot','viewer_depot'],['cvdv','viewer_cvdv'],['solution','viewer_solution'],['expectedCompletion','viewer_expected']];
   const before={};fields.forEach(([k])=>before[k]=v[k]||'');
-  const draft={...before};
-  for(const [k,label] of fields){
-    const value=prompt('Chỉnh sửa '+label+' cho '+key+'. Để trống nếu muốn xóa nội dung.',draft[k]||'');
-    if(value===null)return;
-    draft[k]=value.trim();
-  }
-  if(draft.expectedCompletion&&!/^\d{4}-\d{2}-\d{2}$/.test(draft.expectedCompletion)){
-    toast('Ngày dự kiến phải có định dạng YYYY-MM-DD. Đã hủy thay đổi.');return;
-  }
+  const draft={};fields.forEach(([k,id])=>draft[k]=($('#'+id)?.value||'').trim());
+  if(draft.expectedCompletion&&!/^\d{4}-\d{2}-\d{2}$/.test(draft.expectedCompletion)){toast('Ngày dự kiến không hợp lệ.');return;}
   fields.forEach(([k])=>v[k]=draft[k]);
   S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
   const changes={};fields.forEach(([k])=>{if(before[k]!==v[k])changes[k]={before:before[k],after:v[k]};});
-  if(Object.keys(changes).length)S.auditLog.push({at:Date.now(),action:'edit_viewer_info',vehicleKey:key,changes});
-  save();toast('Đã cập nhật thông tin Viewer');openVehicleDetail(key);
+  if(Object.keys(changes).length){S.auditLog.push({at:Date.now(),action:'edit_viewer_info',vehicleKey:key,changes});S.auditLog=S.auditLog.slice(-5000);}
+  closeModal();save();toast('Đã cập nhật thông tin Viewer');openVehicleDetail(key);
 }
 
 function editVisit(id){
@@ -1551,11 +1573,16 @@ function editVisit(id){
   </div>${dl('dl_models',S.settings.models)}${dl('dl_in',S.settings.statusIn)}${dl('dl_out',S.settings.statusOut)}
   <div class="flex gap-2 mt-4"><button class="btn btn-primary" onclick="saveEdit(${id})">Lưu thay đổi</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>`);
 }
-function saveEdit(id){
+async function saveEdit(id){
   const v=S.visits.find(x=>x.id===id),g=n=>$('#'+n);
   if(!v)return;
   const before=JSON.parse(JSON.stringify(v));
   const oldKey=v.key;
+  const wantsReopen=!!v.done && !g('e_out').value && !g('e_stout').value;
+  if(wantsReopen){
+    const accepted=await askConfirm('Hoàn tác xuất xe?',`Bạn đã xóa ngày xuất và tình trạng ra của xe ${v.key}. Xác nhận đưa xe trở lại trạng thái ĐANG TRONG BÃI? Lịch sử lượt này được giữ nguyên và vị trí cũ được bảo toàn.`,'Đưa về tồn bãi');
+    if(!accepted)return;
+  }
   const newKey=cleanId(g('e_key').value)||oldKey;
   if(newKey!==oldKey){
     const existingTarget=S.vehicles[newKey];
@@ -1585,11 +1612,7 @@ function saveEdit(id){
   if(v.done){
     v.outDate=g('e_out').value||null;v.statusOut=g('e_stout').value.trim();v.receiver=g('e_recv').value.trim();v.noteOut=g('e_nout').value.trim();
     if(v.statusOut&&!S.settings.statusOut.includes(v.statusOut))S.settings.statusOut.push(v.statusOut);
-    // Khi xóa cả ngày xuất và tình trạng xuất, cho phép hoàn tác trạng thái đã xuất.
-    if(!v.outDate&&!v.statusOut){
-      if(!confirm('Bạn đã xóa Ngày xuất và Tình trạng ra. Xác nhận hoàn tác xuất xe, đưa xe về trạng thái ĐANG TRONG BÃI?'))return;
-      v.done=false;v.receiver='';v.noteOut='';
-    }
+    if(!v.outDate&&!v.statusOut){v.done=false;v.receiver='';v.noteOut='';}
   }
   S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
   const changedFields=['key','inDate','done','outDate','statusOut','receiver','noteOut','statusIn','party','noteIn','pos'];
@@ -1597,10 +1620,10 @@ function saveEdit(id){
   if(Object.keys(changes).length){S.auditLog.push({at:Date.now(),action:'edit_visit',visitId:id,vehicleKey:v.key,changes});S.auditLog=S.auditLog.slice(-5000);}
   closeModal();save();toast('Đã lưu thay đổi và ghi nhật ký chỉnh sửa');
 }
-function delVisit(id, reopenDetail){
+async function delVisit(id, reopenDetail){
   const target=S.visits.find(v=>v.id===id);
   const key=target?target.key:null;
-  if(!confirm('Xóa toàn bộ lượt lưu bãi này (cả nhập và xuất)?'))return;
+  if(!await askConfirm('Xóa lượt lưu bãi?',`Bạn chắc chắn muốn xóa lượt vào/ra này của xe ${key||''}? Thao tác sẽ xóa dữ liệu của lượt được chọn.`,'Xóa lượt',true))return;
   S.visits=S.visits.filter(v=>v.id!==id);
   save();
   toast('Đã xóa lượt lưu bãi');
@@ -1912,7 +1935,7 @@ async function executeEndedCyclePurge(){
   if(firebaseUser&&(!firebaseDb||!cloudReady)){
     toast('Hãy đăng nhập và tải dữ liệu Cloud thành công trước khi xóa. Dữ liệu chưa được thay đổi.');return;
   }
-  if(!confirm('XÁC NHẬN XÓA VĨNH VIỄN '+keys.length+' XE cùng toàn bộ lịch sử các chu kỳ của xe đó? Thao tác không thể hoàn tác nếu không có backup.'))return;
+  if(!await askConfirm('Xóa vĩnh viễn hồ sơ xe?', 'Sẽ xóa '+keys.length+' xe cùng toàn bộ lịch sử các chu kỳ tương ứng. Hệ thống đã tạo bước backup trước khi xóa. Thao tác không thể hoàn tác nếu không có bản sao lưu.', 'Tiếp tục xóa', true))return;
   const original=JSON.parse(JSON.stringify(S));
   try{
     const blob=new Blob([JSON.stringify(original,null,1)],{type:'application/json'});
@@ -2372,7 +2395,7 @@ $('#fileXlsx').onchange=async e=>{
 document.body.appendChild(colorDL);
 load().then(()=>{
   bindGlobalSearch();
-  setTab('hist');
+  setTab('dash');
   try{initFirebase();}catch(e){console.warn('Firebase initialization skipped:',e);}
 }).catch(e=>{
   console.error(e);
