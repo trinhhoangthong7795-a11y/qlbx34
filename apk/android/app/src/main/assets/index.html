@@ -2034,7 +2034,7 @@ $('#settingsBox').addEventListener('change',e=>{
   save();toast('Đã đổi tên và cập nhật dữ liệu liên quan');
 });
 $('#settingsBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.enter)settingsAdd(e.target.dataset.enter);});
-$('#settingsBox').addEventListener('click',e=>{
+$('#settingsBox').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.act,kind=b.dataset.kind;
   if(a==='customerAdd'){
@@ -2045,10 +2045,10 @@ $('#settingsBox').addEventListener('click',e=>{
   }
   else if(a==='customerDel'){
     const i=+b.dataset.i,arr=S.settings.customerOutStatuses||[],name=arr[i];
-    if(name!==undefined&&confirm(`Xóa "${name}" khỏi cấu hình cho các lần xuất tiếp theo? Lịch sử giao dịch không bị thay đổi.`)){arr.splice(i,1);save();toast('Đã xóa trạng thái khỏi cấu hình');}
+    if(name!==undefined&&await askConfirm('Xóa trạng thái?',`Xóa "${name}" khỏi cấu hình cho các lần xuất tiếp theo? Lịch sử giao dịch không bị thay đổi.`,'Xóa',true)){arr.splice(i,1);save();toast('Đã xóa trạng thái khỏi cấu hình');}
   }
   else if(a==='add')settingsAdd(kind);
-  else if(a==='del'){const i=+b.dataset.i,name=S.settings[kind][i];if(confirm(`Xóa "${name}" khỏi danh mục?`)){S.settings[kind].splice(i,1);save();}}
+  else if(a==='del'){const i=+b.dataset.i,name=S.settings[kind][i];if(await askConfirm('Xóa danh mục?',`Xóa "${name}" khỏi danh mục?`,'Xóa',true)){S.settings[kind].splice(i,1);save();}}
   else if(a==='layout'){
     const days=Math.max(1,Math.min(12,+$('#ly_days').value||5)),rows=Math.max(1,Math.min(60,+$('#ly_rows').value||20));
     const cols=$('#ly_cols').value.split(',').map(s=>s.trim()).filter(Boolean);
@@ -2062,8 +2062,8 @@ $('#settingsBox').addEventListener('click',e=>{
   else if(a==='expXlsx')exportXlsx();
   else if(a==='impXlsx')$('#fileXlsx').click();
   else if(a==='impOpsXlsx')$('#fileOpsXlsx').click();
-  else if(a==='sample'){if(confirm('Khôi phục dữ liệu mẫu? Dữ liệu hiện tại sẽ bị thay thế.')){S=sample();save();toast('Đã khôi phục dữ liệu mẫu');}}
-  else if(a==='clear'){if(confirm('Xóa TOÀN BỘ xe và giao dịch? Danh mục cài đặt được giữ lại.')){S.vehicles={};S.visits=[];S.notes={};save();toast('Đã xóa dữ liệu');}}
+  else if(a==='sample'){if(await askConfirm('Khôi phục dữ liệu mẫu?', 'Dữ liệu hiện tại sẽ bị thay thế bằng dữ liệu mẫu.', 'Khôi phục', true)){S=sample();save();toast('Đã khôi phục dữ liệu mẫu');}}
+  else if(a==='clear'){if(await askConfirm('Xóa toàn bộ dữ liệu xe?', 'Toàn bộ hồ sơ xe và lượt lưu bãi sẽ bị xóa. Danh mục cài đặt được giữ lại.', 'Xóa toàn bộ', true)){S.vehicles={};S.visits=[];S.notes={};save();toast('Đã xóa dữ liệu');}}
 });
 // Nhập bổ sung theo TÊN TIÊU ĐỀ, không phụ thuộc vị trí cột trong Excel.
 // Tiêu đề phải tương ứng với tên trường của hệ thống; chỉ chuẩn hóa dấu/case/khoảng trắng.
@@ -2120,7 +2120,7 @@ $('#fileOpsXlsx').onchange=async e=>{
     }
     if(!updates.length)throw new Error(`Không có dữ liệu phù hợp để cập nhật. Đã đọc ${sourceRows} mã xe; kiểm tra dữ liệu và các tiêu đề cột.`);
     const preview=`Đã nhận diện cột theo tiêu đề (không theo vị trí):\n• Mã xe: ${headerMap.id}\n• DEPOT: ${headerMap.depot}\n• CVDV PHỤ TRÁCH: ${headerMap.cvdv}\n• GIẢI PHÁP: ${headerMap.solution}\n• NGÀY DỰ KIẾN HOÀN THÀNH: ${headerMap.expected}\n\nĐã đọc ${sourceRows} mã xe. Có ${updates.length} xe khớp và có ít nhất một trường cần cập nhật.\nCVDV PHỤ TRÁCH: ${withCvdv}\nGiải pháp: ${withSolution}\nNgày dự kiến hoàn thành: ${withDate}\nKhông tìm thấy/không duy nhất: ${notFound.length}\nMã trùng trong file nguồn: ${duplicates.length}\n\nChỉ cập nhật trường có dữ liệu; ô trống hoặc dấu “-” không xóa dữ liệu đích.\nKhông thay đổi lịch sử, tình trạng, ngày nhập hoặc vị trí.\n\nXác nhận cập nhật?`;
-    if(!confirm(preview))return;
+    if(!await askConfirm('Xác nhận cập nhật Excel?',preview,'Cập nhật dữ liệu'))return;
     let changed=0,fieldChanges={depot:0,cvdv:0,solution:0,expected:0};
     updates.forEach(u=>{
       const v=S.vehicles[u.key];let c=false;
@@ -2139,7 +2139,7 @@ $('#fileOpsXlsx').onchange=async e=>{
 $('#fileJson').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.visits)||!d.vehicles||typeof d.vehicles!=='object'||!d.settings)throw new Error('File JSON không đúng cấu trúc sao lưu Bãi Xe 34.');
-    if(!confirm('Nhập dữ liệu sẽ thay thế toàn bộ dữ liệu hiện tại. Tiếp tục?'))return;
+    if(!await askConfirm('Khôi phục JSON?', 'Nhập dữ liệu sẽ thay thế toàn bộ dữ liệu hiện tại trên thiết bị. Hãy chắc chắn file JSON là bản backup đúng.', 'Khôi phục', true))return;
     S=d;S.notes=S.notes||{};S.seq=S.seq||Math.max(0,...S.visits.map(v=>v.id||0));
     S.settings=S.settings||DEF_SETTINGS();
     if(S.settings.cloud) delete S.settings.cloud;
@@ -2382,7 +2382,7 @@ $('#fileXlsx').onchange=async e=>{
     });
     Object.values(vehicles).forEach(v=>{delete v._backupCycleStart;delete v._backupCycleStartProvided;});
     const summary=`KHÔI PHỤC TOÀN BỘ TỪ FILE BACKUP\n\nSheet Xe trong bãi: ${yardRows.length} dòng dữ liệu.\nSheet Lượt lưu bãi: ${historyRows.length} dòng dữ liệu.\nHồ sơ xe duy nhất: ${Object.keys(vehicles).length}.\nLượt lưu bãi khôi phục: ${visits.length}.\nXe đang tồn theo lịch sử: ${activeKeys.size}.\nXe tồn không có vị trí: ${missingActivePos}.\nNgày bắt đầu chu kỳ được giữ theo sheet backup: ${cycleOverrides.length} xe.\n\nSơ đồ được đặt thành 5 dãy × 20 vị trí × 4 cột: T, TLD, PLD, P.\nDữ liệu hiện tại trên thiết bị sẽ bị thay thế. Firebase chỉ được đồng bộ theo trạng thái đăng nhập và quyền hiện tại.\n\nBạn có chắc chắn muốn khôi phục?`;
-    if(!confirm(summary))return;
+    if(!await askConfirm('Xác nhận khôi phục Excel?',summary,'Khôi phục dữ liệu',true))return;
     S.vehicles=vehicles;S.visits=visits;S.seq=seq;S.settings=nextSettings;S.notes=S.notes||{};
     await idbPutState();
     queueFirebaseSync();
