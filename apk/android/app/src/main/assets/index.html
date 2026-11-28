@@ -1859,6 +1859,42 @@ async function exportPNG(){
   finally{if(btn){btn.disabled=false;btn.textContent='🖼️ Xuất ảnh Báo cáo (PNG)';}}
 }
 
+function endedCycleVehicles(){
+  const result=[];
+  for(const key of Object.keys(S.vehicles||{})){
+    const vs=visitsOf(key);
+    if(!vs.length||vs.some(x=>!x.done))continue;
+    const last=vs.slice().sort((a,b)=>(Number(a.id)||0)-(Number(b.id)||0)).slice(-1)[0];
+    if(last.done&&isCustomerDeliveryStatus(last.statusOut))result.push({key,last,visits:vs.length});
+  }
+  return result;
+}
+function previewEndedCyclePurge(){
+  const rows=endedCycleVehicles();
+  if(!rows.length){showModal('<div class="p-4"><div class="flex justify-between"><b>Không có xe đủ điều kiện</b><button class="btn btn-sm" onclick="closeModal()">Đóng</button></div><p class="text-sm text-slate-500 mt-3">Không tìm thấy xe có lượt cuối thuộc trạng thái kết thúc chu kỳ và không còn lượt đang tồn.</p></div>');return;}
+  const html=rows.slice(0,250).map(x=>'<div class="flex justify-between gap-2 border-b py-2 text-sm"><b>'+esc(x.key)+'</b><span class="text-right text-slate-500">'+esc(x.last.statusOut||'')+' · '+fmt(x.last.outDate)+' · '+x.visits+' lượt</span></div>').join('');
+  showModal('<div class="p-4"><div class="flex justify-between items-center gap-2"><b class="text-lg text-red-700">Kiểm tra xóa dữ liệu đã kết thúc chu kỳ</b><button class="btn btn-sm" onclick="closeModal()">✕</button></div><p class="text-sm text-slate-600 mt-2">Tìm thấy <b>'+rows.length+' xe</b>. Xe có bất kỳ lượt đang mở nào đều đã bị loại khỏi danh sách. Thao tác sẽ xóa toàn bộ lịch sử của các xe bên dưới.</p><div class="max-h-64 overflow-auto border rounded-xl mt-3">'+html+'</div><div class="flex flex-wrap gap-2 mt-4"><button class="btn btn-red" onclick="executeEndedCyclePurge()">Tạo backup và xóa tận gốc</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>');
+}
+async function executeEndedCyclePurge(){
+  const rows=endedCycleVehicles();if(!rows.length){closeModal();toast('Danh sách đã thay đổi, không còn xe đủ điều kiện.');return;}
+  const keys=rows.map(x=>x.key);
+  if(firebaseUser&&!cloudReady){toast('Hãy tải dữ liệu Cloud trước khi xóa để tránh xóa nhầm phiên bản.');return;}
+  if(!confirm('XÁC NHẬN XÓA VĨNH VIỄN '+keys.length+' XE cùng toàn bộ lịch sử các chu kỳ của xe đó? Thao tác không thể hoàn tác nếu không có backup.'))return;
+  try{
+    const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+    const saved=await saveOrShareBlob(blob,'QLBX34_backup_truoc_khi_xoa_'+todayISO()+'.json');
+    if(saved===false){toast('Không tạo được backup. Đã hủy xóa để bảo vệ dữ liệu.');return;}
+    const set=new Set(keys);S.visits=S.visits.filter(v=>!set.has(v.key));keys.forEach(k=>delete S.vehicles[k]);
+    S.updatedAt=Date.now();await idbPutState();
+    if(firebaseUser&&firebaseDb){
+      await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(S);
+      fbUsageRecord('up','Xóa xe kết thúc chu kỳ trên Firebase',fbByteSize(S));
+    }
+    cloudReady=!!(firebaseUser&&firebaseDb);closeModal();refresh();
+    toast('Đã xóa '+keys.length+' xe và toàn bộ lịch sử tương ứng'+(firebaseUser?' trên Firebase':'')+'.');
+  }catch(e){showFirebaseError('Không xác nhận được thao tác xóa trên Firebase: '+firebaseErrorText(e));toast('Có lỗi khi xóa/đồng bộ. Hãy kiểm tra Firebase và backup.');}
+}
+
 /* ================== CÀI ĐẶT ================== */
 function renderSettings(){
   const L=S.settings.layout;
@@ -1877,10 +1913,13 @@ function renderSettings(){
    <div class="flex gap-2 mt-3"><input id="add_customerOutStatus" class="inp" placeholder="VD: Giao khách / Chuyển kho…"><button class="btn btn-primary" data-act="customerAdd">Thêm trạng thái</button></div>
   </div>
   <div class="card p-4 mt-4">
-   <div class="font-bold">📷 Gemini AI — nhận diện xe</div>
-   <div class="text-xs text-slate-500 mb-3">Key chỉ lưu trên thiết bị này, không đồng bộ Firebase và không nằm trong file sao lưu. <span id="setGeminiState" class="font-semibold">${getGeminiKey()?'✅ Đã có API key trên thiết bị này':'⚠️ Chưa nhập API key'}</span></div>
-   <div class="flex gap-2"><input id="setGeminiInp" type="password" class="inp" placeholder="Dán Gemini API key mới" autocomplete="off"><button type="button" class="btn btn-primary" onclick="saveGeminiKey('setGeminiInp')">Lưu</button></div>
-   <div class="flex gap-2 mt-2"><button type="button" class="btn btn-sm" onclick="testGeminiKey()">Kiểm tra kết nối</button><button type="button" class="btn btn-sm btn-red" onclick="removeGeminiKey()">Xóa key</button></div>
+   <div class="flex items-center justify-between gap-3 flex-wrap"><div><div class="font-bold">☁️ Kết nối & đồng bộ Firebase</div><div class="text-xs text-slate-500">Quản lý đăng nhập, tải dữ liệu Cloud và theo dõi dung lượng tại đây.</div></div><button type="button" class="btn btn-primary" onclick="openFirebasePanel()">Mở Firebase</button></div>
+  </div>
+  <div class="card p-4 mt-4 border border-red-200">
+   <div class="font-bold text-red-700">🗑️ Dọn dữ liệu xe đã kết thúc chu kỳ tuổi tồn</div>
+   <div class="text-xs text-slate-500 mt-1 mb-3">Chỉ chọn xe có lượt cuối đã xuất với trạng thái thuộc danh sách kết thúc chu kỳ và không còn lượt đang tồn. Xóa sẽ loại bỏ toàn bộ hồ sơ xe cùng lịch sử các lượt của xe đó khỏi thiết bị và Firebase (nếu đã tải Cloud).</div>
+   <button type="button" class="btn btn-red" onclick="previewEndedCyclePurge()">Kiểm tra xe đủ điều kiện xóa</button>
+   <div class="text-xs text-slate-500 mt-2">Luôn tạo file JSON dự phòng trước khi xác nhận xóa.</div>
   </div>
   <div class="grid gap-4 lg:grid-cols-2 mt-4">
    <div class="card p-4"><div class="font-bold">Vị trí bãi</div><div class="text-xs text-slate-500 mb-3">Sơ đồ: số dãy × tên cột × số hàng (hiện ${L.days*L.cols.length*L.rows} vị trí).</div>
@@ -1891,7 +1930,7 @@ function renderSettings(){
     <div class="grid sm:grid-cols-2 gap-2">
      <button class="btn" data-act="expJson">⬇️ Xuất JSON</button><button class="btn" data-act="impJson">⬆️ Nhập JSON</button>
      <button class="btn" data-act="expXlsx">⬇️ Xuất Excel (.xlsx)</button><button class="btn" data-act="impXlsx">⬆️ Nhập Excel (.xlsx)</button>
-     <button class="btn" data-act="impOpsXlsx">🧩 Cập nhật CVDV / Giải pháp từ Excel tồn bãi</button>
+     <button class="btn" data-act="impOpsXlsx">🧩 Nạp thông tin Viewer từ Excel (4 trường)</button>
      <button class="btn" data-act="sample">🔄 Khôi phục dữ liệu mẫu</button><button class="btn btn-red" data-act="clear">🗑️ Xóa toàn bộ dữ liệu</button>
     </div>
     <div class="text-xs text-slate-500 mt-3">Tổng: ${Object.keys(S.vehicles).length} xe · ${S.visits.length} lượt lưu bãi · ${active().length} xe đang trong bãi.</div></div>
@@ -1961,7 +2000,7 @@ $('#fileOpsXlsx').onchange=async e=>{
     const sheets=await readXlsxPure(f,{'Xe trong bãi':'Biển số / VIN'});
     const rows=sheets['Xe trong bãi'];
     if(!Array.isArray(rows)||!rows.length)throw new Error('Không tìm thấy dữ liệu trong sheet “Xe trong bãi”.');
-    const norm=x=>String(x??'').trim().replace(/\s+/g,' ');
+    const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');
     const headerNames=Object.keys(rows[0]||{});
     const required=[
       {key:'id',label:'Biển số / VIN',aliases:['Biển số / VIN','Biển số/VIN']},
@@ -1979,6 +2018,15 @@ $('#fileOpsXlsx').onchange=async e=>{
       headerMap[field.key]=matches[0];
     }
     const get=(row,key)=>row?.[headerMap[key]]??'';
+    const viewerDate=value=>{
+      const raw=String(value??'').trim();if(!raw)return '';
+      if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+      const m=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+      const n=Number(raw);
+      if(Number.isFinite(n)&&n>20000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+n*86400000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+      return raw;
+    };
     const sourceSeen=new Set(),updates=[],notFound=[],duplicates=[];
     const keys=Object.keys(S.vehicles||{}),keyMap=new Map();
     keys.forEach(k=>{const id=cleanId(k);if(id){if(!keyMap.has(id))keyMap.set(id,[]);keyMap.get(id).push(k);}});
@@ -1992,7 +2040,7 @@ $('#fileOpsXlsx').onchange=async e=>{
       const depot=String(get(r,'depot')??'').trim();
       const cvdv=String(get(r,'cvdv')??'').trim();
       const solution=String(get(r,'solution')??'').trim();
-      const expected=String(get(r,'expected')??'').trim();
+      const expected=viewerDate(get(r,'expected'));
       if(cvdv)withCvdv++;if(solution)withSolution++;if(expected)withDate++;
       if(!depot&&!cvdv&&!solution&&!expected)continue;
       updates.push({key:found[0],depot,cvdv,solution,expected});
