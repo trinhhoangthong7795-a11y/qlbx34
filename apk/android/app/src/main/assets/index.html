@@ -1535,7 +1535,7 @@ function editViewerInfo(key){
       <div><label class="block text-sm font-semibold mb-1">DEPOT</label><input id="viewer_depot" class="inp min-h-11" value="${esc(v.depot||'')}" placeholder="Nhập Depot"></div>
       <div><label class="block text-sm font-semibold mb-1">CVDV PHỤ TRÁCH</label><input id="viewer_cvdv" class="inp min-h-11" value="${esc(v.cvdv||'')}" placeholder="Nhập CVDV phụ trách"></div>
       <div><label class="block text-sm font-semibold mb-1">GIẢI PHÁP</label><textarea id="viewer_solution" class="inp" rows="3" placeholder="Nhập giải pháp">${esc(v.solution||'')}</textarea></div>
-      <div><label class="block text-sm font-semibold mb-1">NGÀY DỰ KIẾN HOÀN THÀNH</label><input id="viewer_expected" class="inp min-h-11" type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(v.expectedCompletion||'')?esc(v.expectedCompletion):''}" placeholder="Chọn ngày"></div>
+      <div><label class="block text-sm font-semibold mb-1">NGÀY DỰ KIẾN HOÀN THÀNH</label><input id="viewer_expected" class="inp min-h-11" type="text" value="${esc(v.expectedCompletion||'')}" placeholder="Nhập ngày hoặc nội dung tùy ý"></div>
     </div>
     <div class="flex flex-col-reverse sm:flex-row gap-2 mt-5"><button class="btn btn-primary min-h-11 flex-1" onclick="saveViewerInfo('${esc(key)}')">💾 Lưu thông tin</button><button class="btn min-h-11" onclick="closeModal()">Hủy</button></div>
   </div>`);
@@ -1545,7 +1545,6 @@ function saveViewerInfo(key){
   const fields=[['depot','viewer_depot'],['cvdv','viewer_cvdv'],['solution','viewer_solution'],['expectedCompletion','viewer_expected']];
   const before={};fields.forEach(([k])=>before[k]=v[k]||'');
   const draft={};fields.forEach(([k,id])=>draft[k]=($('#'+id)?.value||'').trim());
-  if(draft.expectedCompletion&&!/^\d{4}-\d{2}-\d{2}$/.test(draft.expectedCompletion)){toast('Ngày dự kiến không hợp lệ.');return;}
   fields.forEach(([k])=>v[k]=draft[k]);
   S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
   const changes={};fields.forEach(([k])=>{if(before[k]!==v[k])changes[k]={before:before[k],after:v[k]};});
