@@ -307,9 +307,10 @@ function initFirebase(){
     firebaseUser=user||null;
     cloudReady=false;
     if(user){
-      updateFirebaseUI('Đã đăng nhập · đang đồng bộ');
-      try{await connectCloudState();}
-      catch(e){showFirebaseError(firebaseErrorText(e));updateFirebaseUI('Lỗi đồng bộ');}
+      // Ưu tiên dữ liệu IndexedDB; không tự tải toàn bộ lịch sử Cloud khi đăng nhập.
+      updateFirebaseUI('Đã đăng nhập · đang dùng dữ liệu trên thiết bị');
+      const detail=document.getElementById('fbSyncDetail');
+      if(detail)detail.textContent='Dữ liệu cục bộ đã sẵn sàng. Chọn “Tải dữ liệu Cloud” khi cần nhận dữ liệu từ máy khác.';
     }else{
       if(cloudListener && firebaseDb){cloudListener.off();cloudListener=null;}
       updateFirebaseUI('Đang chạy Offline');
@@ -435,14 +436,43 @@ function queueFirebaseSync(){
     }
   },700);
 }
+async function firebasePullNow(){
+  if(!firebaseUser||!firebaseDb){showFirebaseError('Hãy đăng nhập Firebase trước.');return;}
+  if(!confirm('Tải dữ liệu hiện có trên Firebase về thiết bị này? Dữ liệu hiện tại trong IndexedDB sẽ được thay thế. Hãy bảo đảm đã sao lưu nếu cần.'))return;
+  try{
+    cloudReady=false;
+    const ref=firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid));
+    const snap=await ref.once('value');
+    if(!snap.exists()){showFirebaseError('Firebase chưa có dữ liệu. Không có gì để tải.');return;}
+    const remote=snap.val();
+    if(!remote||!remote.vehicles||!Array.isArray(remote.visits)||!remote.settings)throw new Error('Dữ liệu Cloud không đúng cấu trúc ERP.');
+    fbUsageRecord('down','Người dùng chủ động tải dữ liệu Cloud',fbByteSize(remote));
+    cloudApplying=true;S=remote;await idbPutState();cloudApplying=false;refresh();
+    cloudReady=true;
+    if(cloudListener){cloudListener.off();cloudListener=null;}
+    cloudListener=ref;
+    cloudListener.on('value',async snapshot=>{
+      if(!cloudReady||cloudApplying||!snapshot.exists())return;
+      const next=snapshot.val();
+      if(next&&next.vehicles&&Array.isArray(next.visits)&&next.settings&&Number(next.updatedAt||0)>Number(S.updatedAt||0)){
+        fbUsageRecord('down','Nhận cập nhật Cloud realtime',fbByteSize(next));
+        cloudApplying=true;S=next;await idbPutState();refresh();cloudApplying=false;
+        updateFirebaseUI('Đã nhận cập nhật từ Cloud');
+      }
+    },err=>showFirebaseError(firebaseErrorText(err)));
+    updateFirebaseUI('Đã tải dữ liệu Cloud thành công');
+    const d=document.getElementById('fbSyncDetail');if(d)d.textContent='Đã tải dữ liệu Cloud lúc '+new Date().toLocaleString('vi-VN');
+  }catch(e){cloudApplying=false;showFirebaseError(firebaseErrorText(e));}
+}
 async function firebaseSyncNow(){
-  if(!firebaseUser){showFirebaseError('Hãy đăng nhập Firebase trước.');return;}
+  if(!firebaseUser||!firebaseDb){showFirebaseError('Hãy đăng nhập Firebase trước.');return;}
+  if(!confirm('Ghi toàn bộ dữ liệu đang có trên thiết bị lên Firebase? Nếu Cloud đang có dữ liệu mới hơn, thao tác này sẽ ghi đè Cloud. Hãy tải Cloud trước nếu chưa chắc chắn.'))return;
   try{
     await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(S);
     fbUsageRecord('up','Ghi đồng bộ thủ công',fbByteSize(S));
-    await connectCloudState();
-    updateFirebaseUI('Đã đồng bộ Cloud');
-    const d=document.getElementById('fbSyncDetail');if(d)d.textContent='Đồng bộ thành công lúc '+new Date().toLocaleString('vi-VN');
+    cloudReady=true;
+    updateFirebaseUI('Đã tải dữ liệu trên thiết bị lên Cloud');
+    const d=document.getElementById('fbSyncDetail');if(d)d.textContent='Đồng bộ lên Cloud thành công lúc '+new Date().toLocaleString('vi-VN')+'. Trang chủ vẫn ưu tiên IndexedDB.';
   }catch(e){showFirebaseError(firebaseErrorText(e));}
 }
 
@@ -1500,6 +1530,8 @@ function editVisit(id){
 }
 function saveEdit(id){
   const v=S.visits.find(x=>x.id===id),g=n=>$('#'+n);
+  if(!v)return;
+  const before=JSON.parse(JSON.stringify(v));
   const oldKey=v.key;
   const newKey=cleanId(g('e_key').value)||oldKey;
   if(newKey!==oldKey){
@@ -1529,7 +1561,11 @@ function saveEdit(id){
   if(v.statusIn&&!S.settings.statusIn.includes(v.statusIn))S.settings.statusIn.push(v.statusIn);
   if(v.done){v.outDate=g('e_out').value||null;v.statusOut=g('e_stout').value.trim();v.receiver=g('e_recv').value.trim();v.noteOut=g('e_nout').value.trim();
     if(v.statusOut&&!S.settings.statusOut.includes(v.statusOut))S.settings.statusOut.push(v.statusOut);}
-  closeModal();save();toast('Đã lưu thay đổi');
+  S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
+  const changedFields=['key','inDate','outDate','statusOut','receiver','noteOut','statusIn','party','noteIn','pos'];
+  const changes={};changedFields.forEach(k=>{if((before[k]??null)!==(v[k]??null))changes[k]={before:before[k]??null,after:v[k]??null};});
+  if(Object.keys(changes).length){S.auditLog.push({at:Date.now(),action:'edit_visit',visitId:id,vehicleKey:v.key,changes});S.auditLog=S.auditLog.slice(-5000);}
+  closeModal();save();toast('Đã lưu thay đổi và ghi nhật ký chỉnh sửa');
 }
 function delVisit(id, reopenDetail){
   const target=S.visits.find(v=>v.id===id);
