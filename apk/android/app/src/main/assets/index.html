@@ -509,68 +509,69 @@ function countBy(arr,fn){const m={};arr.forEach(x=>{const k=fn(x);m[k]=(m[k]||0)
 
 /* ================== TẢI FILE / CHIA SẺ CHUẨN APK ================== */
 async function saveOrShareBlob(blob, filename){
-  // APK QLBX34: Android native bridge lưu trực tiếp vào thư mục Downloads/QLBX34.
-  // Web Page vẫn dùng luồng tải file trình duyệt như trước.
+  const mime=blob.type||'application/octet-stream';
+  const toBase64=()=>new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');
+    reader.onerror=()=>reject(reader.error||new Error('Không đọc được dữ liệu file'));
+    reader.readAsDataURL(blob);
+  });
+
+  // Ưu tiên cầu nối Android cũ nếu có; lỗi không được chặn các phương án dự phòng.
   const androidFile=window.AndroidFile;
   if(androidFile && typeof androidFile.saveFile==='function'){
     try{
-      const base64=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');
-        reader.onerror=()=>reject(reader.error||new Error('Không đọc được dữ liệu file'));
-        reader.readAsDataURL(blob);
-      });
+      const base64=await toBase64();
       if(!base64)throw new Error('File xuất ra đang rỗng.');
-      const uri=androidFile.saveFile(filename,blob.type||'application/octet-stream',base64);
-      if(!uri)throw new Error('Android chưa xác nhận lưu file.');
-      return true;
-    }catch(e){
-      console.error('Android file save failed:',e);
-      toast('Không thể lưu file vào điện thoại: '+(e.message||e));
-      return false;
-    }
+      const uri=androidFile.saveFile(filename,mime,base64);
+      if(uri){toast('Đã lưu file vào điện thoại.');return true;}
+      throw new Error('Android chưa xác nhận lưu file.');
+    }catch(e){console.warn('AndroidFile save failed; thử phương án khác:',e);}
   }
+
+  // Capacitor plugin FileExport sử dụng ACTION_CREATE_DOCUMENT.
   const cap=window.Capacitor;
   if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()){
     try{
-      // Capacitor không tự tạo cap.Plugins.FileExport khi trang không nạp @capacitor/core,
-      // nên gọi thẳng cầu nối native (cap.nativePromise) tới plugin FileExport của APK.
       const FileExport=(typeof cap.nativePromise==='function')
         ?{saveFile:o=>cap.nativePromise('FileExport','saveFile',o)}
         :(cap.Plugins && cap.Plugins.FileExport);
       if(FileExport && typeof FileExport.saveFile==='function'){
-      const base64=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');
-        reader.onerror=()=>reject(reader.error||new Error('Không đọc được dữ liệu file'));
-        reader.readAsDataURL(blob);
-      });
-      if(!base64)throw new Error('File xuất ra đang rỗng.');
-      const saved=await FileExport.saveFile({
-        filename,
-        mimeType:blob.type||'application/octet-stream',
-        data:base64
-      });
-      if(!saved||!saved.uri)throw new Error('Android chưa xác nhận lưu file.');
-      return true;
+        const base64=await toBase64();
+        if(!base64)throw new Error('File xuất ra đang rỗng.');
+        const saved=await FileExport.saveFile({filename,mimeType:mime,data:base64});
+        if(saved && (saved.uri||saved.bytes)){toast('Đã lưu file.');return true;}
+        throw new Error('Android chưa xác nhận lưu file.');
       }
-      // APK không có plugin lưu tệp: thử bảng chia sẻ Android trước khi tải bằng trình duyệt.
+    }catch(e){console.warn('Capacitor FileExport failed; thử chia sẻ:',e);}
+    // Chia sẻ file Android: người dùng có thể chọn Lưu vào Tệp/Drive/Zalo.
+    try{
       if(navigator.canShare && navigator.share){
-        const file=new File([blob],filename,{type:blob.type||'application/octet-stream'});
-        if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});return true;}
+        const file=new File([blob],filename,{type:mime});
+        if(navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:filename});
+          return true;
+        }
       }
     }catch(e){
-      if(e && (e.name==='AbortError'||String(e.message||'').toLowerCase().includes('cancel')||String(e.message||'').toLowerCase().includes('hủy')))return false;
-      console.error('Native file export failed:',e);
-      toast('Không thể lưu file vào điện thoại: '+(e.message||e));
-      return false;
+      if(e && e.name==='AbortError')return false;
+      console.warn('Android share failed; thử tải xuống:',e);
     }
   }
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download=filename;
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},10000);
-  return true;
+
+  // Dự phòng cuối: tải xuống qua WebView/trình duyệt.
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=filename;a.style.display='none';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},15000);
+    return true;
+  }catch(e){
+    console.error('File download failed:',e);
+    toast('Không thể xuất file: '+(e.message||e));
+    return false;
+  }
 }
 
 /* ================== EXCEL (.XLSX) THUẦN JS — CHẠY OFFLINE TRÊN APK ================== */
