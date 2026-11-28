@@ -1476,8 +1476,9 @@ function openVehicleDetail(key, focusVisitId){
     </div>
 
     <section class="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-sm">
-      <div class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
-        <span>📋</span> Thông tin Viewer (chỉ xem tại Admin)
+      <div class="font-bold text-indigo-900 mb-2 flex items-center justify-between gap-2">
+        <span>📋 Thông tin Viewer</span>
+        <button class="btn btn-sm" onclick="editViewerInfo('${esc(v.key)}')">✏️ Chỉnh sửa</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
         <div><div class="text-xs text-slate-500">Depot</div><div class="font-semibold break-words">${esc(v.depot||'—')}</div></div>
@@ -1506,6 +1507,26 @@ function openVehicleDetail(key, focusVisitId){
       </div>
     </div>
   </div>`);
+}
+
+function editViewerInfo(key){
+  const v=S.vehicles[key];if(!v){toast('Không tìm thấy hồ sơ xe');return;}
+  const fields=[
+    ['depot','DEPOT'],['cvdv','CVDV PHỤ TRÁCH'],['solution','GIẢI PHÁP'],['expectedCompletion','NGÀY DỰ KIẾN HOÀN THÀNH']
+  ];
+  const before={};fields.forEach(([k])=>before[k]=v[k]||'');
+  for(const [k,label] of fields){
+    const value=prompt('Chỉnh sửa '+label+' cho '+key+'. Để trống nếu muốn xóa nội dung.',v[k]||'');
+    if(value===null)return;
+    v[k]=value.trim();
+  }
+  if(v.expectedCompletion&&!/^\d{4}-\d{2}-\d{2}$/.test(v.expectedCompletion)){
+    toast('Ngày dự kiến phải có định dạng YYYY-MM-DD. Đã hủy thay đổi.');fields.forEach(([k])=>v[k]=before[k]);return;
+  }
+  S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
+  const changes={};fields.forEach(([k])=>{if(before[k]!==v[k])changes[k]={before:before[k],after:v[k]};});
+  if(Object.keys(changes).length)S.auditLog.push({at:Date.now(),action:'edit_viewer_info',vehicleKey:key,changes});
+  save();toast('Đã cập nhật thông tin Viewer');openVehicleDetail(key);
 }
 
 function editVisit(id){
@@ -1559,10 +1580,17 @@ function saveEdit(id){
   v.inDate=g('e_in').value||null;v.party=g('e_party').value.trim();v.statusIn=g('e_stin').value.trim();v.noteIn=g('e_nin').value.trim();
   if(!v.done){const p=g('e_pos').value;if(p&&active().some(x=>x.pos===p&&x.id!==v.id)){toast('Vị trí đã có xe');return;}v.pos=p;}
   if(v.statusIn&&!S.settings.statusIn.includes(v.statusIn))S.settings.statusIn.push(v.statusIn);
-  if(v.done){v.outDate=g('e_out').value||null;v.statusOut=g('e_stout').value.trim();v.receiver=g('e_recv').value.trim();v.noteOut=g('e_nout').value.trim();
-    if(v.statusOut&&!S.settings.statusOut.includes(v.statusOut))S.settings.statusOut.push(v.statusOut);}
+  if(v.done){
+    v.outDate=g('e_out').value||null;v.statusOut=g('e_stout').value.trim();v.receiver=g('e_recv').value.trim();v.noteOut=g('e_nout').value.trim();
+    if(v.statusOut&&!S.settings.statusOut.includes(v.statusOut))S.settings.statusOut.push(v.statusOut);
+    // Khi xóa cả ngày xuất và tình trạng xuất, cho phép hoàn tác trạng thái đã xuất.
+    if(!v.outDate&&!v.statusOut){
+      if(!confirm('Bạn đã xóa Ngày xuất và Tình trạng ra. Xác nhận hoàn tác xuất xe, đưa xe về trạng thái ĐANG TRONG BÃI?'))return;
+      v.done=false;v.receiver='';v.noteOut='';
+    }
+  }
   S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
-  const changedFields=['key','inDate','outDate','statusOut','receiver','noteOut','statusIn','party','noteIn','pos'];
+  const changedFields=['key','inDate','done','outDate','statusOut','receiver','noteOut','statusIn','party','noteIn','pos'];
   const changes={};changedFields.forEach(k=>{if((before[k]??null)!==(v[k]??null))changes[k]={before:before[k]??null,after:v[k]??null};});
   if(Object.keys(changes).length){S.auditLog.push({at:Date.now(),action:'edit_visit',visitId:id,vehicleKey:v.key,changes});S.auditLog=S.auditLog.slice(-5000);}
   closeModal();save();toast('Đã lưu thay đổi và ghi nhật ký chỉnh sửa');
