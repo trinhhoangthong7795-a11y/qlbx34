@@ -1906,23 +1906,43 @@ function previewEndedCyclePurge(){
   showModal('<div class="p-4"><div class="flex justify-between items-center gap-2"><b class="text-lg text-red-700">Kiểm tra xóa dữ liệu đã kết thúc chu kỳ</b><button class="btn btn-sm" onclick="closeModal()">✕</button></div><p class="text-sm text-slate-600 mt-2">Tìm thấy <b>'+rows.length+' xe</b>. Xe có bất kỳ lượt đang mở nào đều đã bị loại khỏi danh sách. Thao tác sẽ xóa toàn bộ lịch sử của các xe bên dưới.</p><div class="max-h-64 overflow-auto border rounded-xl mt-3">'+html+'</div><div class="flex flex-wrap gap-2 mt-4"><button class="btn btn-red" onclick="executeEndedCyclePurge()">Tạo backup và xóa tận gốc</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>');
 }
 async function executeEndedCyclePurge(){
-  const rows=endedCycleVehicles();if(!rows.length){closeModal();toast('Danh sách đã thay đổi, không còn xe đủ điều kiện.');return;}
+  const rows=endedCycleVehicles();
+  if(!rows.length){closeModal();toast('Danh sách đã thay đổi, không còn xe đủ điều kiện.');return;}
   const keys=rows.map(x=>x.key);
-  if(firebaseUser&&!cloudReady){toast('Hãy tải dữ liệu Cloud trước khi xóa để tránh xóa nhầm phiên bản.');return;}
+  if(firebaseUser&&(!firebaseDb||!cloudReady)){
+    toast('Hãy đăng nhập và tải dữ liệu Cloud thành công trước khi xóa. Dữ liệu chưa được thay đổi.');return;
+  }
   if(!confirm('XÁC NHẬN XÓA VĨNH VIỄN '+keys.length+' XE cùng toàn bộ lịch sử các chu kỳ của xe đó? Thao tác không thể hoàn tác nếu không có backup.'))return;
+  const original=JSON.parse(JSON.stringify(S));
   try{
-    const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify(original,null,1)],{type:'application/json'});
     const saved=await saveOrShareBlob(blob,'QLBX34_backup_truoc_khi_xoa_'+todayISO()+'.json');
     if(saved===false){toast('Không tạo được backup. Đã hủy xóa để bảo vệ dữ liệu.');return;}
-    const set=new Set(keys);S.visits=S.visits.filter(v=>!set.has(v.key));keys.forEach(k=>delete S.vehicles[k]);
-    S.updatedAt=Date.now();await idbPutState();
-    if(firebaseUser&&firebaseDb){
-      await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(S);
-      fbUsageRecord('up','Xóa xe kết thúc chu kỳ trên Firebase',fbByteSize(S));
+    const next=JSON.parse(JSON.stringify(original));
+    const keySet=new Set(keys);
+    next.visits=next.visits.filter(v=>!keySet.has(v.key));
+    keys.forEach(k=>delete next.vehicles[k]);
+    next.auditLog=Array.isArray(next.auditLog)?next.auditLog:[];
+    next.auditLog.push({at:Date.now(),action:'permanent_delete_ended_cycle_vehicles',vehicleKeys:keys,visitCount:original.visits.filter(v=>keySet.has(v.key)).length});
+    next.auditLog=next.auditLog.slice(-5000);
+    next.updatedAt=Date.now();
+    // Ghi Cloud trước để nếu Firebase từ chối thì dữ liệu máy vẫn còn nguyên.
+    if(firebaseUser){
+      await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(next);
+      fbUsageRecord('up','Xóa xe kết thúc chu kỳ trên Firebase',fbByteSize(next));
     }
-    cloudReady=!!(firebaseUser&&firebaseDb);closeModal();refresh();
+    S=next;
+    await idbPutState();
+    closeModal();refresh();
     toast('Đã xóa '+keys.length+' xe và toàn bộ lịch sử tương ứng'+(firebaseUser?' trên Firebase':'')+'.');
-  }catch(e){showFirebaseError('Không xác nhận được thao tác xóa trên Firebase: '+firebaseErrorText(e));toast('Có lỗi khi xóa/đồng bộ. Hãy kiểm tra Firebase và backup.');}
+  }catch(e){
+    // Nếu Cloud đã ghi nhưng IndexedDB lỗi, cố khôi phục Cloud từ bản sao lưu trong bộ nhớ.
+    try{if(firebaseUser&&firebaseDb)await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(original);}catch(rollbackError){showFirebaseError('Cảnh báo: không khôi phục được Cloud tự động. Giữ nguyên file backup trước khi xóa. '+firebaseErrorText(rollbackError));}
+    S=original;
+    try{await idbPutState();}catch(localError){}
+    showFirebaseError('Không hoàn tất được thao tác xóa: '+firebaseErrorText(e));
+    toast('Đã hủy xóa hoặc khôi phục bản dữ liệu trước thao tác. Kiểm tra file backup nếu có cảnh báo.');
+  }
 }
 
 /* ================== CÀI ĐẶT ================== */
