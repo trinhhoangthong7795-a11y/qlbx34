@@ -5,9 +5,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"
+      - "apk/android/app/src/main/assets/index.html"
       - ".github/workflows/android-apk.yml"
-      - "assets/vinfast-logo.svg"
 
 permissions:
   contents: read
@@ -36,13 +35,18 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Verify source and prepare web assets
+      - name: Verify APK-specific source and prepare web assets
         run: |
           set -euo pipefail
-          test -s index.html
-          grep -Fq 'src="./html2canvas.min.js"' index.html
+          SOURCE="apk/android/app/src/main/assets/index.html"
+          test -s "$SOURCE"
+          grep -Fq 'src="./html2canvas.min.js"' "$SOURCE"
+          if grep -Eiq 'GEMINI|generativelanguage.googleapis.com|scanPanel|openScanPanel' "$SOURCE"; then
+            echo "Camera AI/Gemini code must not be present in the APK source"
+            exit 1
+          fi
           mkdir -p www
-          cp index.html www/index.html
+          cp "$SOURCE" www/index.html
 
       - name: Create Capacitor Android project and native file export bridge
         run: |
@@ -54,6 +58,17 @@ jobs:
           npx cap init "Bãi Xe 34" "vn.qlbx.erp" --web-dir www
           npx cap add android
           npx cap sync android
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text(encoding="utf-8")
+          text, a = re.subn(r"versionCode\\s+\\d+", "versionCode 4", text, count=1)
+          text, b = re.subn(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", "versionName '1.0.3'", text, count=1)
+          if a != 1 or b != 1:
+              raise SystemExit("Could not set APK versionCode/versionName")
+          gradle.write_text(text, encoding="utf-8")
+          PY
           python3 - <<'PY'
           from pathlib import Path
           import re
