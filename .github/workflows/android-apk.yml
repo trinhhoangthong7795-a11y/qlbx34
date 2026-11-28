@@ -63,8 +63,8 @@ jobs:
           import re
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text(encoding="utf-8")
-          text, a = re.subn(r"versionCode\\s+\\d+", "versionCode 4", text, count=1)
-          text, b = re.subn(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", "versionName '1.0.3'", text, count=1)
+          text, a = re.subn(r"versionCode\s+\d+", "versionCode 4", text, count=1)
+          text, b = re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.0.3'", text, count=1)
           if a != 1 or b != 1:
               raise SystemExit("Could not set APK versionCode/versionName")
           gradle.write_text(text, encoding="utf-8")
