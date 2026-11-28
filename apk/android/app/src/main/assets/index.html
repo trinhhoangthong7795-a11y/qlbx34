@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>ERP Bãi Xe 34</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="./html2canvas.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <script>
 if(window.tailwind)tailwind.config={theme:{extend:{colors:{navy:'#13294B',bgm:'#F4F7FA',vf:'#1E62D0'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}};
@@ -79,8 +79,6 @@ table.t tr.clickable:hover td{background:#eff6ff}
 .search-suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:40;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.16);max-height:60vh;overflow:auto}
 
 .nav-pills{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
-.nav-pill.scan{background:#13294B;border-color:#13294B;color:#fff}
-.nav-pill.scan:hover{background:#1c3a6b}
 .nav-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#1e293b;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .nav-pill:hover{background:#f1f5f9;border-color:#cbd5e1}
 .nav-pill.active{background:#1E62D0;border-color:#1E62D0;color:#fff;box-shadow:0 3px 10px rgba(30,98,208,.25)}
@@ -95,7 +93,6 @@ table.t tr.clickable:hover td{background:#eff6ff}
   .brand-title{font-size:14px;letter-spacing:.01em}
   .brand-sub{font-size:9px;white-space:nowrap}
   .header-status{font-size:10px;padding:4px 6px;gap:4px;white-space:nowrap}
-  #firebaseOpenBtn{font-size:11px;padding:5px 7px;white-space:nowrap}
   #homeToolbar{position:sticky!important;top:52px!important;padding:8px 9px!important;z-index:35}
   #homeToolbar>.flex.items-center{gap:5px!important;margin-bottom:7px!important}
   .global-search-wrap{min-height:40px;border-radius:10px;min-width:0}
@@ -113,16 +110,16 @@ table.t tr.clickable:hover td{background:#eff6ff}
   main.flex-1{padding:8px!important;min-width:0}
   #histTableWrap{max-height:calc(100dvh - 235px)!important;max-height:calc(100vh - 235px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .nav-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .nav-pill.scan{grid-column:1/-1;flex-direction:row;gap:8px;font-size:14px}
 }
 @media(max-width:380px){
   .brand-sub{display:none}
-  #firebaseOpenBtn{font-size:10px;padding:4px 5px}
   #homeToolbar .nav-pill{min-width:37px!important;padding:5px 4px!important;font-size:9px}
   #homeToolbar .inp{font-size:10px;padding-left:5px;padding-right:5px}
 }
 #modal{z-index:90}
-#modalBody{overscroll-behavior:contain}
+#modalBody{overscroll-behavior:contain;min-width:0;max-width:100%;box-sizing:border-box}
+#firebasePanel input,#firebasePanel button,#firebasePanel .grid{min-width:0;max-width:100%;box-sizing:border-box}
+#firebasePanel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 button{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -138,7 +135,7 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
     <div class="flex items-center gap-2">
       <div class="header-status" id="syncStatus"><span class="status-dot"></span><span>Đang chạy Offline</span></div>
-      <button type="button" class="btn btn-sm" id="firebaseOpenBtn" onclick="openFirebasePanel()">☁️ Firebase</button>
+
     </div>
   </header>
 
@@ -151,7 +148,6 @@ button{-webkit-tap-highlight-color:transparent}
         <div id="globalSuggest" class="search-suggestions hidden"></div>
       </div>
       <button type="button" class="nav-pill" onclick="openNewImportDialog()" aria-label="Nhập xe" title="Nhập xe" style="min-width:54px;padding:8px;border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8"><span class="np-ico">🚘</span><span>Nhập xe</span></button>
-      <button type="button" class="nav-pill scan" onclick="openScanPanel()" aria-label="Quét AI" title="Quét AI" style="min-width:54px;padding:8px"><span class="np-ico">📷</span><span>Quét AI</span></button>
       <div class="relative">
         <button type="button" class="btn" id="menuToggle" onclick="toggleMainMenu()" aria-label="Mở menu" style="font-size:22px;padding:7px 12px">☰</button>
         <div id="mainMenu" class="hidden absolute right-0 top-full mt-2 bg-white border border-slate-200 rounded-xl shadow-xl p-2" style="min-width:210px;z-index:60">
@@ -159,7 +155,6 @@ button{-webkit-tap-highlight-color:transparent}
           <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="setTab('dash');toggleMainMenu(false)">🗺️ Sơ đồ bãi xe</button>
           <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="setTab('report');toggleMainMenu(false)">📊 Báo cáo</button>
           <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="setTab('settings');toggleMainMenu(false)">⚙️ Cài đặt / Excel / Sao lưu</button>
-          <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="openFirebasePanel();toggleMainMenu(false)">☁️ Firebase</button>
         </div>
       </div>
     </div>
@@ -184,19 +179,19 @@ button{-webkit-tap-highlight-color:transparent}
 <div id="modal" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-3">
   <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[92dvh] overflow-auto shadow-2xl" id="modalBody"></div>
 </div>
-<div id="firebasePanel" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-3" style="z-index:100">
-  <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl">
+<div id="firebasePanel" class="fixed inset-0 hidden items-start sm:items-center justify-center bg-black/50 p-2 sm:p-3" style="z-index:100;overflow-y:auto;overscroll-behavior:contain">
+  <div class="bg-white rounded-2xl w-full max-w-md p-3 sm:p-4 shadow-2xl" style="max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;min-width:0">
     <div class="flex items-center justify-between mb-2">
       <b class="text-lg text-navy">☁️ Kết nối Firebase</b>
       <button type="button" class="btn btn-sm" onclick="closeFirebasePanel()">✕</button>
     </div>
-    <p class="text-xs text-slate-500 mb-3">Dữ liệu vẫn lưu trên máy bằng IndexedDB. Khi đăng nhập, ứng dụng đồng bộ dữ liệu lên Firebase Realtime Database.</p>
+    <p class="text-xs text-slate-500 mb-3">Trang chủ đọc dữ liệu IndexedDB trước để hiển thị nhanh. Đăng nhập không tự tải toàn bộ lịch sử Cloud; bạn chủ động chọn tải Cloud hoặc ghi dữ liệu máy lên Firebase Realtime Database.</p>
     <div id="firebaseSignedOut">
       <label class="text-sm font-semibold block mb-1" for="fbEmail">Email quản trị</label>
       <input id="fbEmail" class="inp mb-2" type="email" autocomplete="username" placeholder="Email đã tạo trong Firebase Authentication">
       <label class="text-sm font-semibold block mb-1" for="fbPassword">Mật khẩu</label>
       <input id="fbPassword" class="inp mb-3" type="password" autocomplete="current-password" placeholder="Mật khẩu Firebase">
-      <button type="button" class="btn btn-primary w-full" id="fbLoginBtn" onclick="firebaseLogin()">Đăng nhập và đồng bộ</button>
+      <button type="button" class="btn btn-primary w-full" id="fbLoginBtn" onclick="firebaseLogin()">Đăng nhập Firebase</button>
       <p class="text-xs text-slate-500 mt-2">Tài khoản phải được tạo trước trong Firebase Console → Authentication → Users.</p>
     </div>
     <div id="firebaseSignedIn" class="hidden">
@@ -206,8 +201,9 @@ button{-webkit-tap-highlight-color:transparent}
         <div id="fbSyncDetail" class="text-xs text-green-700 mt-1">Đang chuẩn bị đồng bộ…</div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" class="btn btn-primary" onclick="firebaseSyncNow()">↻ Đồng bộ ngay</button>
-        <button type="button" class="btn" onclick="firebaseLogout()">Đăng xuất</button>
+        <button type="button" class="btn btn-primary" onclick="firebaseSyncNow()">↑ Ghi dữ liệu máy lên Cloud</button>
+        <button type="button" class="btn" onclick="firebasePullNow()">↓ Tải dữ liệu Cloud</button>
+        <button type="button" class="btn col-span-2" onclick="firebaseLogout()">Đăng xuất</button>
       </div>
       <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 mt-3">
         <div class="flex items-center justify-between gap-2"><b class="text-sm text-navy">📊 Theo dõi băng thông & dung lượng Firebase</b><button type="button" class="btn btn-sm" onclick="renderFirebaseUsage()">Làm mới</button></div>
@@ -218,36 +214,6 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
     <div id="fbError" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-2 mt-3"></div>
     <div class="text-[11px] text-slate-400 mt-3">Không chia sẻ mật khẩu Firebase. Chỉ đăng nhập trên thiết bị tin cậy.</div>
-  </div>
-</div>
-<div id="scanPanel" class="fixed inset-0 hidden items-center justify-center bg-black/60 p-2" style="z-index:95">
-  <div class="bg-white rounded-2xl w-full max-w-lg max-h-[96dvh] overflow-auto shadow-2xl p-3 sm:p-4">
-    <div class="flex items-center justify-between mb-2">
-      <b class="text-lg text-navy">📷 Quét xe bằng AI</b>
-      <button type="button" class="btn btn-sm" onclick="closeScanPanel()" aria-label="Đóng">✕</button>
-    </div>
-    <div id="scanKeyBox" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 mb-2">
-      <label class="text-sm font-semibold block mb-1" for="scanKeyInp">Gemini API key (nhập 1 lần trên mỗi thiết bị)</label>
-      <div class="flex gap-2"><input id="scanKeyInp" type="password" class="inp" placeholder="Dán key vào đây" autocomplete="off"><button type="button" class="btn btn-primary" onclick="saveGeminiKey('scanKeyInp')">Lưu</button></div>
-    </div>
-    <div class="relative rounded-xl overflow-hidden bg-slate-900" style="aspect-ratio:4/3;max-height:48dvh;width:100%">
-      <video id="scanVideo" class="w-full h-full object-contain" autoplay playsinline muted></video>
-      <img id="scanPreview" class="hidden w-full h-full object-contain" alt="Ảnh xe vừa chụp">
-      <div id="scanCamHint" class="hidden absolute inset-0 flex items-center justify-center text-center text-sm text-slate-200 p-4"></div>
-      <div id="scanLoading" class="hidden absolute inset-0 flex items-center justify-center bg-black/60 text-white font-bold animate-pulse">🤖 AI đang nhận diện…</div>
-    </div>
-    <button type="button" id="scanShootBtn" class="btn btn-primary w-full mt-2" style="padding:12px" onclick="captureAndScan()" disabled>📸 Chụp &amp; nhận diện</button>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
-      <button type="button" class="btn btn-sm" onclick="document.getElementById('scanFileCam').click()">📱 Chụp bằng máy ảnh</button>
-      <button type="button" class="btn btn-sm" onclick="document.getElementById('scanFilePick').click()">🖼️ Chọn ảnh</button>
-      <button type="button" class="btn btn-sm" onclick="switchCamera()">🔄 Đổi camera</button>
-      <button type="button" class="btn btn-sm" onclick="resetScan()">↩ Chụp lại</button>
-    </div>
-    <button type="button" class="btn btn-sm w-full mt-2" onclick="SCAN.image?analyzeScan():toast('Hãy chụp hoặc chọn ảnh trước')">🤖 Nhận diện lại</button>
-    <div id="scanMsg" class="hidden"></div>
-    <div id="scanResult" class="hidden space-y-2 mt-3 pt-3 border-t border-slate-200"></div>
-    <input type="file" id="scanFileCam" accept="image/*" capture="environment" class="hidden">
-    <input type="file" id="scanFilePick" accept="image/*" class="hidden">
   </div>
 </div>
 <div id="toast"></div>
@@ -2267,290 +2233,6 @@ $('#fileXlsx').onchange=async e=>{
     toast(`Khôi phục thành công: ${Object.keys(vehicles).length} hồ sơ, ${visits.length} lượt.`);
   }catch(err){console.error('Excel full restore:',err);toast('Không thể khôi phục Excel: '+(err.message||err));}
 };
-
-/* ================== CHỤP & NHẬN DIỆN XE BẰNG GEMINI AI ================== */
-// API key chỉ lưu trên thiết bị này (localStorage): không nằm trong mã nguồn, không vào S nên không đồng bộ/xuất file.
-const GEMINI_KEY_LS='erp_bai_xe_34_gemini_key';
-const GEMINI_BASE='https://generativelanguage.googleapis.com/v1beta/models';
-const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite'];
-let geminiKeyMem='';
-const getGeminiKey=()=>{try{return localStorage.getItem(GEMINI_KEY_LS)||geminiKeyMem;}catch(e){return geminiKeyMem;}};
-function setGeminiKey(k){
-  geminiKeyMem=k;
-  try{if(k)localStorage.setItem(GEMINI_KEY_LS,k);else localStorage.removeItem(GEMINI_KEY_LS);return true;}catch(e){return false;}
-}
-function saveGeminiKey(inputId){
-  const i=document.getElementById(inputId),k=(i?i.value:'').trim();
-  if(!k){toast('Hãy dán Gemini API key vào ô');return;}
-  if(/\s/.test(k)||!/^[\x21-\x7e]+$/.test(k)){toast('Key không hợp lệ (có khoảng trắng hoặc ký tự lạ)');return;}
-  const ok=setGeminiKey(k);i.value='';
-  updateGeminiKeyUI();
-  toast(ok?'✅ Đã lưu API key trên thiết bị này':'Trình duyệt không cho lưu — key chỉ dùng đến khi đóng trang');
-}
-function removeGeminiKey(){
-  if(!confirm('Xóa Gemini API key khỏi thiết bị này?'))return;
-  setGeminiKey('');updateGeminiKeyUI();toast('Đã xóa API key');
-}
-function updateGeminiKeyUI(){
-  const has=!!getGeminiKey();
-  const box=document.getElementById('scanKeyBox');if(box)box.classList.toggle('hidden',has);
-  const st=document.getElementById('setGeminiState');
-  if(st)st.textContent=has?'✅ Đã có API key trên thiết bị này':'⚠️ Chưa nhập API key';
-}
-function geminiError(status,msg){
-  if(status===400&&/api.?key/i.test(msg))return 'API key không hợp lệ. Hãy nhập lại key.';
-  if(status===401||status===403)return 'Gemini từ chối API key (sai, bị khóa hoặc chưa được cấp quyền). '+msg;
-  if(status===429)return 'Đã hết hạn mức Gemini. Đợi một lúc rồi thử lại.';
-  if(status===404)return 'Mô hình Gemini không còn khả dụng. '+msg;
-  if(status>=500)return 'Máy chủ Gemini đang bận. Hãy thử lại.';
-  return `Lỗi Gemini (HTTP ${status}). ${msg}`;
-}
-async function testGeminiKey(){
-  const key=getGeminiKey();
-  if(!key){toast('Chưa nhập API key');return;}
-  toast('Đang kiểm tra kết nối Gemini…');
-  try{
-    const r=await fetch(`${GEMINI_BASE}/${GEMINI_MODELS[0]}`,{headers:{'x-goog-api-key':key}});
-    if(r.ok){toast('✅ Kết nối Gemini thành công');return;}
-    const j=await r.json().catch(()=>({}));
-    toast(geminiError(r.status,j?.error?.message||''));
-  }catch(e){toast('Không kết nối được Gemini. Kiểm tra mạng.');}
-}
-
-async function geminiReadVehicle(base64,signal){
-  const key=getGeminiKey();
-  const models=(S.settings.models||[]).filter(m=>norm(m)!==norm('Dòng khác'));
-  const prompt=`Bạn là hệ thống nhận diện ô tô/xe máy tại một bãi giữ xe ở Việt Nam. Phân tích phương tiện chính (gần và rõ nhất) trong ảnh.
-- found: true nếu trong ảnh có phương tiện hoặc biển số.
-- plate: biển số đọc được, viết hoa, chỉ gồm chữ và số (VD: 50H12345). Biển 2 dòng thì đọc dòng trên rồi dòng dưới. Nếu bị che, mờ hoặc không chắc chắn đủ mọi ký tự thì trả "". Tuyệt đối không đoán.
-- model: dòng xe. Nếu khớp một mục trong danh mục ${JSON.stringify(models)} thì trả đúng nguyên văn mục đó; nếu không thì trả "Hãng Dòng" (VD: "Toyota Vios"). Không xác định được thì trả "".
-- color: màu sơn chủ đạo của xe, tiếng Việt ngắn gọn (Trắng, Đen, Xanh, Đỏ, Xám, Bạc, Cam, Vàng...). Không xác định được thì trả "".
-- confidence: độ tin cậy chung từ 0 đến 100.`;
-  const body=JSON.stringify({
-    contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:base64}},{text:prompt}]}],
-    generationConfig:{
-      responseMimeType:'application/json',
-      responseSchema:{type:'OBJECT',properties:{found:{type:'BOOLEAN'},plate:{type:'STRING'},model:{type:'STRING'},color:{type:'STRING'},confidence:{type:'NUMBER'}},required:['found','plate','model','color','confidence']},
-      thinkingConfig:{thinkingLevel:'low'}
-    }
-  });
-  let lastErr;
-  for(const m of GEMINI_MODELS){
-    const r=await fetch(`${GEMINI_BASE}/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){
-      lastErr=new Error(geminiError(r.status,j?.error?.message||''));
-      if(r.status===404||r.status===429||r.status>=500)continue; // thử mô hình dự phòng
-      throw lastErr;
-    }
-    const text=(j?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
-    if(!text)throw new Error('AI không trả về kết quả. Hãy chụp lại ảnh khác.');
-    try{
-      const d=JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g,''));
-      if(!d||typeof d!=='object')throw new Error();
-      return d;
-    }catch(e){throw new Error('AI trả về dữ liệu không đọc được. Hãy thử lại.');}
-  }
-  throw lastErr;
-}
-
-/* ---- Camera & giao diện quét ---- */
-const SCAN={stream:null,facing:'environment',camSeq:0,reqSeq:0,abort:null,image:'',matchKey:null,ai:null};
-const sg=id=>document.getElementById(id);
-function openScanPanel(){
-  closeModal();
-  const p=sg('scanPanel');p.classList.remove('hidden');p.classList.add('flex');
-  updateGeminiKeyUI();
-  resetScan();
-}
-function closeScanPanel(){
-  cancelScanRequest();stopCamera();
-  const p=sg('scanPanel');p.classList.add('hidden');p.classList.remove('flex');
-}
-function cancelScanRequest(){
-  SCAN.reqSeq++;
-  if(SCAN.abort){SCAN.abort.abort();SCAN.abort=null;}
-  sg('scanLoading').classList.add('hidden');
-}
-function resetScan(){
-  cancelScanRequest();
-  SCAN.image='';SCAN.ai=null;SCAN.matchKey=null;
-  sg('scanResult').classList.add('hidden');sg('scanResult').innerHTML='';
-  sg('scanPreview').classList.add('hidden');sg('scanPreview').removeAttribute('src');
-  setScanMsg('');
-  startCamera();
-}
-function setScanMsg(t,isError){
-  const m=sg('scanMsg');m.textContent=t;m.classList.toggle('hidden',!t);
-  m.className=`text-sm rounded-lg border p-2 mt-2 ${t?'':'hidden '}${isError?'text-red-700 bg-red-50 border-red-200':'text-amber-800 bg-amber-50 border-amber-200'}`;
-}
-function stopCamera(){
-  SCAN.camSeq++;
-  if(SCAN.stream){SCAN.stream.getTracks().forEach(t=>t.stop());SCAN.stream=null;}
-  sg('scanVideo').srcObject=null;
-}
-async function startCamera(){
-  stopCamera();
-  const seq=SCAN.camSeq,video=sg('scanVideo'),hint=sg('scanCamHint');
-  video.classList.remove('hidden');
-  sg('scanShootBtn').disabled=true;
-  hint.textContent='Đang mở camera…';hint.classList.remove('hidden');
-  try{
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error('unsupported');
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:SCAN.facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    if(seq!==SCAN.camSeq){stream.getTracks().forEach(t=>t.stop());return;} // đã đóng hoặc đổi camera
-    SCAN.stream=stream;video.srcObject=stream;
-    await video.play().catch(()=>{});
-    if(seq!==SCAN.camSeq)return;
-    hint.classList.add('hidden');sg('scanShootBtn').disabled=false;
-  }catch(e){
-    if(seq!==SCAN.camSeq)return;
-    video.classList.add('hidden');
-    hint.textContent='Không mở được camera trực tiếp. Hãy bấm “Chụp bằng máy ảnh” hoặc “Chọn ảnh”.';
-  }
-}
-function switchCamera(){
-  SCAN.facing=SCAN.facing==='environment'?'user':'environment';
-  resetScan();
-}
-function toJpeg(source,w,h){
-  const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');
-  c.width=Math.round(w*k);c.height=Math.round(h*k);
-  c.getContext('2d').drawImage(source,0,0,c.width,c.height);
-  return c.toDataURL('image/jpeg',0.85);
-}
-function captureAndScan(){
-  const v=sg('scanVideo');
-  if(!SCAN.stream||!v.videoWidth){toast('Camera chưa sẵn sàng');return;}
-  useScanImage(toJpeg(v,v.videoWidth,v.videoHeight));
-}
-function onScanFile(e){
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  const url=URL.createObjectURL(f),img=new Image(),seq=++SCAN.reqSeq;
-  img.onload=()=>{URL.revokeObjectURL(url);if(seq===SCAN.reqSeq)useScanImage(toJpeg(img,img.naturalWidth,img.naturalHeight));};
-  img.onerror=()=>{URL.revokeObjectURL(url);setScanMsg('Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.',true);};
-  img.src=url;
-}
-function useScanImage(dataUrl){
-  cancelScanRequest();stopCamera();
-  SCAN.image=dataUrl;
-  sg('scanVideo').classList.add('hidden');sg('scanCamHint').classList.add('hidden');
-  const pv=sg('scanPreview');pv.src=dataUrl;pv.classList.remove('hidden');
-  sg('scanShootBtn').disabled=true;
-  analyzeScan();
-}
-async function analyzeScan(){
-  if(!SCAN.image)return;
-  cancelScanRequest();
-  sg('scanResult').classList.add('hidden');setScanMsg('');
-  if(!getGeminiKey()){updateGeminiKeyUI();showScanResult(null);setScanMsg('Nhập và lưu Gemini API key ở trên, rồi bấm “Nhận diện lại”. Bạn cũng có thể nhập tay.');return;}
-  const seq=SCAN.reqSeq,ctl=new AbortController();SCAN.abort=ctl;
-  const timer=setTimeout(()=>ctl.abort(),45000);
-  sg('scanLoading').classList.remove('hidden');
-  try{
-    const d=await geminiReadVehicle(SCAN.image.split(',')[1],ctl.signal);
-    if(seq!==SCAN.reqSeq)return;
-    let plate=cleanId(d.plate);
-    if(plate.length<4||plate.length>10)plate='';
-    const raw=String(d.model||'').trim();
-    const known=(S.settings.models||[]).find(m=>norm(m).replace(/\s/g,'')===norm(raw).replace(/\s/g,''));
-    const ai={plate,model:known||raw,color:String(d.color||'').trim(),confidence:Math.max(0,Math.min(100,Math.round(Number(d.confidence)||0)))};
-    showScanResult(ai);
-    if(d.found===false)setScanMsg('AI không thấy phương tiện trong ảnh. Hãy chụp lại.');
-    else if(!plate)setScanMsg('AI chưa đọc rõ biển số. Chụp lại gần hơn hoặc nhập tay.');
-  }catch(e){
-    if(seq!==SCAN.reqSeq)return;
-    showScanResult(null);
-    setScanMsg(e.name==='AbortError'?'Quá thời gian chờ AI. Kiểm tra mạng rồi bấm “Nhận diện lại”.':(e instanceof TypeError?'Không kết nối được Gemini. Kiểm tra mạng rồi thử lại.':e.message),true);
-  }finally{
-    clearTimeout(timer);
-    if(seq===SCAN.reqSeq){sg('scanLoading').classList.add('hidden');SCAN.abort=null;}
-  }
-}
-function showScanResult(ai){
-  SCAN.ai=ai;SCAN.matchKey=null;
-  const box=sg('scanResult'),lp=lastPrefs();
-  box.innerHTML=`
-    <div class="flex items-center justify-between gap-2"><b class="text-navy">Kết quả nhận diện</b>${ai?`<span class="badge ${ai.confidence>=80?'bg-green-100 text-green-700':'bg-amber-100 text-amber-800'}">AI tin cậy ${ai.confidence}%</span>`:'<span class="badge bg-slate-100 text-slate-600">Nhập tay</span>'}</div>
-    <div>${lab('Biển số / 6 số VIN')}<input id="sc_plate" class="inp font-bold text-lg" value="${esc(ai?.plate||'')}" placeholder="VD: 50H12345" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="renderScanMatch()"></div>
-    <div class="grid grid-cols-2 gap-2">
-      <div>${lab('Dòng xe')}<input id="sc_model" class="inp" list="sc_models" value="${esc(ai?.model||'')}" oninput="this.dataset.edited='1'"></div>
-      <div>${lab('Màu xe')}<input id="sc_color" class="inp" list="colorList" value="${esc(ai?.color||'')}" oninput="this.dataset.edited='1'"></div>
-    </div>
-    <datalist id="sc_models">${(S.settings.models||[]).map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
-    <div id="sc_match"></div>
-    <div id="sc_inFields" class="grid grid-cols-2 gap-2">
-      <div>${lab('Tình trạng vào')}<select id="sc_status" class="inp"><option value="">— Để trống —</option>${(S.settings.statusIn||[]).map(s=>`<option ${s===lp.statusIn?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
-      <div>${lab('Vị trí bãi')}<select id="sc_pos" class="inp">${posOptions('')}</select></div>
-      <div class="col-span-2">${lab('Tên/Bộ phận người gửi')}<input id="sc_party" class="inp" value="${esc(lp.party||'')}" placeholder="Không bắt buộc"></div>
-    </div>
-    <div id="sc_actions"></div>`;
-  box.classList.remove('hidden');
-  renderScanMatch();
-}
-// Đối chiếu biển số với hồ sơ xe; không tự gộp hai biển chỉ trùng 5 số cuối.
-function renderScanMatch(){
-  const input=sg('sc_plate');if(!input)return;
-  const key=cleanId(input.value),v=key?findVeh(key):null,a=v?activeOf(v.key):null;
-  const ai=SCAN.ai||{},model=sg('sc_model'),color=sg('sc_color');
-  const newMatch=v?v.key:null;
-  if(newMatch!==SCAN.matchKey){
-    SCAN.matchKey=newMatch;
-    if(!model.dataset.edited)model.value=v?.model||ai.model||'';
-    if(!color.dataset.edited)color.value=v?.color||ai.color||'';
-  }
-  let near=[];
-  if(!v&&key){
-    if(isShortPlate(key))near=findPartialSuffixVehs(key);
-    else if(isFullPlate(key))near=Object.values(S.vehicles).filter(x=>isShortPlate(x.key)&&key.endsWith(x.key));
-  }
-  const diffs=v?[['Dòng xe',v.model,ai.model],['Màu',v.color,ai.color]].filter(([,old,now])=>old&&now&&norm(old)!==norm(now)):[];
-  const diffHtml=diffs.length?`<div class="text-xs mt-1">⚠️ Khác hồ sơ: ${diffs.map(([l,old,now])=>`${l} hồ sơ <b>${esc(old)}</b>, AI thấy <b>${esc(now)}</b>`).join(' · ')}. Kiểm tra lại biển số.</div>`:'';
-  let h='';
-  if(a)h=`<div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-2.5 text-sm text-amber-900"><b>XE ĐANG TRONG BÃI</b> · nhập ${fmt(a.inDate)} · ${esc(posLabel(a.pos))} · ${esc(statIn(a))}${diffHtml}</div>`;
-  else if(v)h=`<div class="rounded-xl border-2 border-green-400 bg-green-50 p-2.5 text-sm text-green-900"><b>Xe cũ</b> · đã lưu bãi ${visitsOf(v.key).length} lần, hiện không ở trong bãi${diffHtml}</div>`;
-  else if(key)h=`<div class="rounded-xl border-2 border-blue-300 bg-blue-50 p-2.5 text-sm text-blue-900"><b>Xe mới</b> · chưa có hồ sơ</div>`;
-  if(near.length)h+=`<div class="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900 mt-2"><b>Có hồ sơ trùng 5 số cuối:</b><div class="flex flex-wrap gap-1.5 mt-1">${near.map(m=>`<button type="button" class="btn btn-sm" data-k="${esc(m.key)}" onclick="pickScanMatch(this.dataset.k)">${esc(m.key)} (${activeOf(m.key)?'Đang trong bãi':'Chọn xe này'})</button>`).join('')}</div></div>`;
-  sg('sc_match').innerHTML=h;
-  sg('sc_inFields').classList.toggle('hidden',!!a);
-  sg('sc_actions').innerHTML=a
-    ?`<button type="button" class="btn w-full" style="background:#c2410c;border-color:#c2410c;color:#fff" onclick="scanExport()">📤 Xuất xe ${esc(v.key)}</button>`
-    :`<button type="button" class="btn btn-primary w-full" onclick="scanConfirmIn()">✓ Xác nhận nhập xe${key?'':' (tạo mã tạm)'}</button>`;
-}
-function pickScanMatch(k){sg('sc_plate').value=k;renderScanMatch();}
-function scanExport(){
-  const v=findVeh(cleanId(sg('sc_plate').value));
-  if(!v||!activeOf(v.key)){toast('Xe không còn trong bãi');renderScanMatch();return;}
-  closeScanPanel();quickExport(v.key);
-}
-function scanConfirmIn(){
-  const entered=cleanId(sg('sc_plate').value),key=entered||nextTempKey();
-  const model=sg('sc_model').value.trim(),color=sg('sc_color').value.trim();
-  const st=sg('sc_status').value,pos=sg('sc_pos').value,party=sg('sc_party').value.trim();
-  let v=findVeh(key);
-  if(v&&activeOf(v.key)){toast(`Xe ${v.key} đang trong bãi!`);renderScanMatch();return;}
-  if(pos&&active().some(x=>x.pos===pos)){toast('Vị trí này đã có xe, vui lòng chọn vị trí khác');sg('sc_pos').innerHTML=posOptions('');return;}
-  if(!v){
-    const vin=/^\d{6}$/.test(entered);
-    v=S.vehicles[key]={key,plate:entered&&!vin?key:'',vin:vin?key:'',model:'',color:''};
-  }
-  if(model){v.model=model;S.settings.models=S.settings.models||[];if(!S.settings.models.includes(model))S.settings.models.push(model);}
-  if(color)v.color=color;
-  S.visits.push({id:nextId(),key:v.key,inDate:todayISO(),pos,party,statusIn:st,noteIn:'',done:false,outDate:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
-  savePrefs({party,statusIn:st});
-  closeScanPanel();
-  save();
-  toast(`✅ Đã nhập ${v.key} — lần ${visitsOf(v.key).length}`);
-}
-sg('scanFileCam').addEventListener('change',onScanFile);
-sg('scanFilePick').addEventListener('change',onScanFile);
-sg('scanPanel').addEventListener('click',e=>{if(e.target.id==='scanPanel')closeScanPanel();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sg('scanPanel').classList.contains('hidden'))closeScanPanel();});
-// Tắt camera khi chuyển ứng dụng để tiết kiệm pin
-document.addEventListener('visibilitychange',()=>{
-  if(sg('scanPanel').classList.contains('hidden')||SCAN.image)return;
-  if(document.hidden)stopCamera();else startCamera();
-});
 
 /* ================== KHỞI ĐỘNG ================== */
 document.body.appendChild(colorDL);
