@@ -218,8 +218,8 @@ button{-webkit-tap-highlight-color:transparent}
 </div>
 <div id="toast"></div>
 <input type="file" id="fileJson" accept=".json,application/json" class="hidden">
-<input type="file" id="fileXlsx" accept=".xlsx" class="hidden">
-<input type="file" id="fileOpsXlsx" accept=".xlsx" class="hidden">
+<input type="file" id="fileXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+<input type="file" id="fileOpsXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -533,7 +533,11 @@ async function saveOrShareBlob(blob, filename){
   const cap=window.Capacitor;
   if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()){
     try{
-      const FileExport=cap.Plugins && cap.Plugins.FileExport;
+      // Capacitor không tự tạo cap.Plugins.FileExport khi trang không nạp @capacitor/core,
+      // nên gọi thẳng cầu nối native (cap.nativePromise) tới plugin FileExport của APK.
+      const FileExport=(typeof cap.nativePromise==='function')
+        ?{saveFile:o=>cap.nativePromise('FileExport','saveFile',o)}
+        :(cap.Plugins && cap.Plugins.FileExport);
       if(FileExport && typeof FileExport.saveFile==='function'){
       const base64=await new Promise((resolve,reject)=>{
         const reader=new FileReader();
