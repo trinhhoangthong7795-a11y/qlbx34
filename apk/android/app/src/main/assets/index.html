@@ -1578,8 +1578,13 @@ function editVisit(id){
   <div class="flex gap-2 mt-4"><button class="btn btn-primary" onclick="saveEdit(${id})">Lưu thay đổi</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>`);
 }
 async function saveEdit(id){
-  const v=S.visits.find(x=>x.id===id),g=n=>$('#'+n);
+  const v=S.visits.find(x=>x.id===id);
   if(!v)return;
+  // Đọc toàn bộ giá trị form TRƯỚC khi hiện hộp xác nhận: askConfirm thay thế nội dung modal,
+  // nên các ô e_* sẽ biến mất và không thể đọc lại sau đó (gây lỗi, xe không về tồn bãi).
+  const form={};
+  document.querySelectorAll('#modalBody [id^="e_"]').forEach(el=>{form[el.id]=el.value;});
+  const g=n=>({value:form[n]===undefined?'':form[n]});
   const before=JSON.parse(JSON.stringify(v));
   const oldKey=v.key;
   const wantsReopen=!!v.done && !g('e_out').value && !g('e_stout').value;
