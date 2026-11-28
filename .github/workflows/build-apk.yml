@@ -1,11 +1,6 @@
-name: Build QLBX34 APK
+name: Build QLBX34 APK (legacy manual only)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apk/**'
-      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -45,7 +40,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QLBX34-Android-APK
+          name: QLBX34-Android-APK-LEGACY
           path: apk/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
