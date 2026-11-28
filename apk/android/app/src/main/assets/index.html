@@ -1515,14 +1515,16 @@ function editViewerInfo(key){
     ['depot','DEPOT'],['cvdv','CVDV PHỤ TRÁCH'],['solution','GIẢI PHÁP'],['expectedCompletion','NGÀY DỰ KIẾN HOÀN THÀNH']
   ];
   const before={};fields.forEach(([k])=>before[k]=v[k]||'');
+  const draft={...before};
   for(const [k,label] of fields){
-    const value=prompt('Chỉnh sửa '+label+' cho '+key+'. Để trống nếu muốn xóa nội dung.',v[k]||'');
+    const value=prompt('Chỉnh sửa '+label+' cho '+key+'. Để trống nếu muốn xóa nội dung.',draft[k]||'');
     if(value===null)return;
-    v[k]=value.trim();
+    draft[k]=value.trim();
   }
-  if(v.expectedCompletion&&!/^\d{4}-\d{2}-\d{2}$/.test(v.expectedCompletion)){
-    toast('Ngày dự kiến phải có định dạng YYYY-MM-DD. Đã hủy thay đổi.');fields.forEach(([k])=>v[k]=before[k]);return;
+  if(draft.expectedCompletion&&!/^\d{4}-\d{2}-\d{2}$/.test(draft.expectedCompletion)){
+    toast('Ngày dự kiến phải có định dạng YYYY-MM-DD. Đã hủy thay đổi.');return;
   }
+  fields.forEach(([k])=>v[k]=draft[k]);
   S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
   const changes={};fields.forEach(([k])=>{if(before[k]!==v[k])changes[k]={before:before[k],after:v[k]};});
   if(Object.keys(changes).length)S.auditLog.push({at:Date.now(),action:'edit_viewer_info',vehicleKey:key,changes});
