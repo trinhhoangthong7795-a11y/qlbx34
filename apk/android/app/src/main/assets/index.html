@@ -2,157 +2,133 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>ERP Bãi Xe 34</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Hệ thống quản lý bãi xe 34</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="./html2canvas.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <script>
-if(window.tailwind)tailwind.config={theme:{extend:{colors:{navy:'#13294B',bgm:'#F4F7FA',vf:'#1E62D0'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}};
+if(window.tailwind)tailwind.config={theme:{extend:{colors:{navy:'#003C8F',bgm:'#F0F4F8',vf:'#0068FF',zalo:'#0068FF',zaloDark:'#0054CC',zaloLight:'#E5F0FF'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}};
 </script>
 <style>
-html,body{height:100%;margin:0;font-family:Inter,system-ui,sans-serif;background:#F4F7FA;color:#1f2937}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,sans-serif;background:#F0F4F8;color:#0F172A}
 body{padding-top:env(safe-area-inset-top)}
-.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(16,24,40,.08);border:1px solid #e8edf3}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid #cfd8e3;background:#fff;color:#1f2937;cursor:pointer;transition:.15s;touch-action:manipulation}
-.btn:hover{background:#f1f5f9}
-.btn-primary{background:#1E62D0;border-color:#1E62D0;color:#fff}
-.btn-primary:hover{background:#1851ad}
-.btn-red{background:#fff;border-color:#f3c0c0;color:#c62828}
-.btn-red:hover{background:#fdeeee}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.06);border:1px solid #E2E8F0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid #CBD5E1;background:#fff;color:#1E293B;cursor:pointer;transition:.15s;touch-action:manipulation}
+.btn:hover{background:#F1F5F9}
+.btn-primary{background:#0068FF;border-color:#0068FF;color:#fff}
+.btn-primary:hover{background:#0054CC}
+.btn-red{background:#fff;border-color:#FECACA;color:#DC2626}
+.btn-red:hover{background:#FEF2F2}
 .btn-sm{padding:5px 10px;font-size:12px;border-radius:8px}
-.inp{width:100%;border:1px solid #cfd8e3;border-radius:10px;padding:8px 12px;font-size:15px;background:#fff;outline:none}
-.inp:focus{border-color:#1E62D0;box-shadow:0 0 0 3px rgba(30,98,208,.15)}
+.inp{width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px;font-size:15px;background:#fff;outline:none}
+.inp:focus{border-color:#0068FF;box-shadow:0 0 0 3px rgba(0,104,255,.15)}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .cell{height:28px;border-radius:5px;font-size:10px;font-weight:700;line-height:28px;text-align:center;overflow:hidden;white-space:nowrap;cursor:pointer;border:1px solid transparent;padding:0 2px;letter-spacing:-0.2px}
-.cell.empty{background:#f1f5f9;border-color:#e2e8f0;color:#cbd5e1;font-weight:400}
-.cell.empty:hover{background:#dbeafe}
-.cell.empty.target{background:#dbeafe;border:1.5px dashed #1E62D0;color:#1E62D0}
-.cell.v-plate{background:#ea580c;color:#fff;border-color:#c2410c}
-.cell.v-vin{background:#2563eb;color:#fff;border-color:#1d4ed8}
+.cell.empty{background:#F1F5F9;border-color:#E2E8F0;color:#CBD5E1;font-weight:400}
+.cell.empty:hover{background:#E5F0FF}
+.cell.empty.target{background:#E5F0FF;border:1.5px dashed #0068FF;color:#0068FF}
+.cell.v-plate{background:#EA580C;color:#fff;border-color:#C2410C}
+.cell.v-vin{background:#0068FF;color:#fff;border-color:#0054CC}
 .wchip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:.15s}
-.wchip.v-plate{background:#ffedd5;color:#9a3412;border-color:#fdba74}
-.wchip.v-vin{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
-.wchip.selected{outline:2.5px solid #13294B;transform:scale(1.04)}
-.g0{background:#d7f2e0;color:#14653a;border-color:#a8dfbc}
-.g1{background:#fdf0bf;color:#7a5a00;border-color:#f1d97a}
-.g2{background:#fcd9b0;color:#8a4300;border-color:#f3b676}
-.g3{background:#f8c4c4;color:#9b1c1c;border-color:#ee9a9a}
-.gx{background:#e5e7eb;color:#374151;border-color:#cbd0d8}
+.wchip.v-plate{background:#FFEDD5;color:#9A3412;border-color:#FDBA74}
+.wchip.v-vin{background:#E5F0FF;color:#0044AA;border-color:#93C5FD}
+.wchip.selected{outline:2.5px solid #003C8F;transform:scale(1.04)}
+.g0{background:#D7F2E0;color:#14653A;border-color:#A8DFBC}
+.g1{background:#FDF0BF;color:#7A5A00;border-color:#F1D97A}
+.g2{background:#FCD9B0;color:#8A4300;border-color:#F3B676}
+.g3{background:#F8C4C4;color:#9B1C1C;border-color:#EE9A9A}
+.gx{background:#E5E7EB;color:#374151;border-color:#CBD0D8}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
-table.t th{background:#f1f5f9;text-align:left;padding:9px 10px;font-weight:700;color:#475569;white-space:nowrap;position:sticky;top:0;z-index:1}
-table.t td{padding:8px 10px;border-top:1px solid #eef2f6;vertical-align:middle}
-table.t tr:hover td{background:#fafcff}
+table.t th{background:#F1F5F9;text-align:left;padding:9px 10px;font-weight:700;color:#475569;white-space:nowrap;position:sticky;top:0;z-index:1}
+table.t td{padding:8px 10px;border-top:1px solid #EEF2F6;vertical-align:middle}
+table.t tr:hover td{background:#F8FAFC}
 table.t tr.clickable{cursor:pointer}
-table.t tr.clickable:hover td{background:#eff6ff}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#13294B;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:120;display:none;max-width:90vw;box-shadow:0 8px 24px rgba(19,41,75,.28)}
+table.t tr.clickable:hover td{background:#E5F0FF}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:120;display:none;max-width:90vw;box-shadow:0 8px 24px rgba(15,23,42,.28)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;margin-top:6px}
-[contenteditable]:focus{outline:2px solid #1E62D0;outline-offset:4px;border-radius:6px}
+[contenteditable]:focus{outline:2px solid #0068FF;outline-offset:4px;border-radius:6px}
 .cell:not(.empty),.wchip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.cell.hl{outline:3px solid #facc15;outline-offset:1px;background:#16a34a!important;color:#fff!important;animation:hlpulse 1s ease-in-out infinite;position:relative;z-index:2}
+.cell.hl{outline:3px solid #FACC15;outline-offset:1px;background:#16A34A!important;color:#fff!important;animation:hlpulse 1s ease-in-out infinite;position:relative;z-index:2}
 @keyframes hlpulse{50%{box-shadow:0 0 0 6px rgba(250,204,21,.45)}}
 .cell.dragging,.wchip.dragging{opacity:.35}
-.drop-ok{outline:3px solid #16a34a!important;outline-offset:1px;background:#bbf7d0!important;color:#14532d!important}
-#dragGhost{position:fixed;z-index:110;pointer-events:none;padding:6px 12px;border-radius:10px;background:#13294B;color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
-.qchip{padding:9px 14px;border-radius:999px;border:1.5px solid #cfd8e3;background:#fff;font-size:14px;font-weight:600;color:#1f2937;cursor:pointer}
-.qchip:hover{background:#eff6ff}
-.qchip.on{background:#13294B;border-color:#13294B;color:#fff}
-.qchip.go{background:#1E62D0;border-color:#1E62D0;color:#fff}
+.drop-ok{outline:3px solid #16A34A!important;outline-offset:1px;background:#BBF7D0!important;color:#14532D!important}
+#dragGhost{position:fixed;z-index:110;pointer-events:none;padding:6px 12px;border-radius:10px;background:#0068FF;color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
+.qchip{padding:9px 14px;border-radius:999px;border:1.5px solid #CBD5E1;background:#fff;font-size:13px;font-weight:600;color:#1E293B;cursor:pointer}
+.qchip:hover{background:#E5F0FF}
+.qchip.on{background:#0068FF;border-color:#0068FF;color:#fff}
+.qchip.go{background:#0068FF;border-color:#0068FF;color:#fff}
+.plate-in-yard{display:inline-block;background:#0068FF;color:#fff!important;padding:3px 8px;border-radius:7px;font-weight:800;letter-spacing:.2px;box-shadow:0 1px 2px rgba(0,104,255,.2)}
 
-/* Giao diện ERP 1 trang chủ duy nhất */
-#appShell{max-width:1200px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
-.app-topbar{position:sticky;top:0;z-index:30;height:60px;background:#fff;border-bottom:1px solid #e5ebf2;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
-.brand-lockup{display:flex;align-items:center;gap:10px}
-.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#13294B,#1E62D0);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(30,98,208,.25)}
-.brand-title{font-size:17px;font-weight:900;letter-spacing:.04em;color:#13294B;line-height:1.1}
-.brand-sub{font-size:11px;color:#64748b;font-weight:600}
-.header-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;padding:5px 10px;border-radius:999px}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#16a34a}
+/* ================== ZALO-STYLE WORKSPACE (TRẮNG - XANH DƯƠNG) ================== */
+#appShell{max-width:none!important;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;background:#F0F4F8}
+#appShell>.app-topbar,#homeToolbar{display:none!important}
+#chatWorkspace{height:100%;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 68px;background:#fff}
 
-.workspace-head{padding:14px 16px;background:#fff;border-bottom:1px solid #e5ebf2;position:relative;z-index:25}
-.global-search-wrap{position:relative;display:flex;align-items:center;border:1.5px solid #cbd5e1;border-radius:14px;background:#f8fafc;min-height:48px;transition:.15s}
-.global-search-wrap:focus-within{border-color:#1E62D0;background:#fff;box-shadow:0 0 0 3px rgba(30,98,208,.14)}
-.search-symbol{font-size:20px;color:#64748b;padding:0 10px 0 14px}
-.global-search-wrap input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;font-weight:600;color:#0f172a;outline:none;padding:10px 4px}
-.global-search-wrap input::placeholder{color:#94a3b8;font-weight:400;font-size:14px}
-.search-clear{width:38px;height:38px;border:0;background:transparent;color:#64748b;font-size:22px;cursor:pointer}
-.search-suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:40;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.16);max-height:60vh;overflow:auto}
+/* Header trên cùng màu Xanh Dương Zalo (#0068FF) */
+#chatHead{grid-column:1/3;grid-row:1;background:linear-gradient(135deg,#0068FF,#0054CC);color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;box-shadow:0 2px 8px rgba(0,104,255,.22);z-index:20}
+.zalo-back-btn{display:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.zalo-back-btn:active{background:rgba(255,255,255,.28)}
+.zalo-gear-btn{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;transition:.15s}
+.zalo-gear-btn:hover{background:rgba(255,255,255,.28)}
 
-.nav-pills{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
-.nav-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#1e293b;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.nav-pill:hover{background:#f1f5f9;border-color:#cbd5e1}
-.nav-pill.active{background:#1E62D0;border-color:#1E62D0;color:#fff;box-shadow:0 3px 10px rgba(30,98,208,.25)}
-.nav-pill .np-ico{font-size:18px;line-height:1}
+/* Danh sách hội thoại kiểu Zalo (Nhập, Xuất, Tìm, Sơ đồ, Báo cáo) */
+#chatRail{grid-column:1;grid-row:2/4;border-right:1px solid #E2E8F0;background:#fff;overflow-y:auto;display:flex;flex-direction:column}
+.zalo-list-head{padding:12px 14px 8px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#64748B;text-transform:uppercase;border-bottom:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center}
+.chat-thread{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #F1F5F9;background:#fff;color:#0F172A;cursor:pointer;transition:.12s}
+.chat-thread:hover{background:#F8FAFC}
+.chat-thread.active{background:#E5F0FF}
+.thread-avatar{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:21px;flex:none;color:#fff;font-weight:800;box-shadow:0 2px 6px rgba(0,104,255,.18)}
+.thread-body{flex:1;min-width:0}
+.thread-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.thread-title{font-weight:700;font-size:15px;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-time{font-size:11px;color:#94A3B8;flex:none}
+.thread-preview{font-size:12.5px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pq-badge{background:#EF4444;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;line-height:1.4;flex:none}
+
+/* Khung nội dung hội thoại bên phải */
+#chatContent{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;background:#E8EEF5}
+#chatContent main{min-height:auto;padding:0!important;max-width:1100px;margin:auto}
+
+/* Bong bóng tin nhắn kiểu Zalo */
+.zalo-msg-row{display:flex;gap:8px;margin-bottom:10px;align-items:flex-end}
+.zalo-msg-row.me{justify-content:flex-end}
+.zalo-msg-avatar{width:30px;height:30px;border-radius:10px;background:#0068FF;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.zalo-bubble{max-width:86%;background:#fff;border-radius:16px;border-bottom-left-radius:4px;padding:11px 14px;box-shadow:0 1px 2px rgba(15,23,42,.08);border:1px solid #E2E8F0;font-size:13.5px;line-height:1.5;color:#0F172A}
+.zalo-msg-row.me .zalo-bubble{background:#D5E6FF;border-color:#B6D4FE;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+.zalo-bubble-time{font-size:10px;color:#64748B;margin-top:4px;text-align:right}
+
+/* Thanh nhập dưới cùng kiểu Zalo + Biểu tượng Máy ảnh */
+#chatComposer{grid-column:2;grid-row:3;border-top:1px solid #E2E8F0;background:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+#chatComposer input[type="text"], #chatComposer input:not([type]){flex:1;min-width:0;height:42px;border:1px solid #CBD5E1;border-radius:22px;padding:0 15px;font-size:15px;background:#F8FAFC;outline:none}
+#chatComposer input:focus{border-color:#0068FF;background:#fff}
+.zalo-icon-btn{width:42px;height:42px;border-radius:50%;border:0;background:#E5F0FF;color:#0068FF;display:grid;place-items:center;cursor:pointer;flex:none;transition:.15s}
+.zalo-icon-btn:hover{background:#CCE0FF}
+.zalo-icon-btn:active{transform:scale(.95)}
+.zalo-send-btn{width:42px;height:42px;border-radius:50%;border:0;background:#0068FF;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 2px 6px rgba(0,104,255,.28)}
+.zalo-send-btn:active{background:#0054CC}
+
+/* Responsive Mobile: Mở vào là danh sách tin nhắn (Nhập, Xuất, Tìm, Sơ đồ, Báo cáo) giống hệt Zalo */
+@media(max-width:768px){
+  #chatWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:54px minmax(0,1fr) 64px}
+  #chatHead{grid-column:1;grid-row:1;padding:0 12px}
+  #chatWorkspace.mode-list #chatRail{grid-column:1;grid-row:2/4;display:flex;border-right:0}
+  #chatWorkspace.mode-list #chatContent,
+  #chatWorkspace.mode-list #chatComposer{display:none!important}
+  #chatWorkspace.mode-list .zalo-back-btn{display:none!important}
+
+  #chatWorkspace.mode-thread #chatRail{display:none!important}
+  #chatWorkspace.mode-thread #chatContent{grid-column:1;grid-row:2;display:block;padding:10px}
+  #chatWorkspace.mode-thread #chatComposer{grid-column:1;grid-row:3;display:flex}
+  #chatWorkspace.mode-thread .zalo-back-btn{display:inline-flex!important}
+}
 @media(max-width:760px){.report-chart-row{grid-template-columns:minmax(0,1fr)!important}.report-chart-card{min-height:420px!important}.report-chart-plot{min-height:320px!important;overflow-x:auto}.report-chart-plot>div{min-width:22px}}
-@media(max-width:640px){
-  html,body{min-height:100%;height:auto;overscroll-behavior-y:contain}
-  #appShell{min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden}
-  .app-topbar{height:52px;min-height:52px;padding:0 9px;gap:6px}
-  .brand-lockup{gap:7px;min-width:0}
-  .brand-mark{width:34px;height:34px;min-width:34px;border-radius:10px;font-size:14px}
-  .brand-title{font-size:14px;letter-spacing:.01em}
-  .brand-sub{font-size:9px;white-space:nowrap}
-  .header-status{font-size:10px;padding:4px 6px;gap:4px;white-space:nowrap}
-  #homeToolbar{position:sticky!important;top:52px!important;padding:8px 9px!important;z-index:35}
-  #homeToolbar>.flex.items-center{gap:5px!important;margin-bottom:7px!important}
-  .global-search-wrap{min-height:40px;border-radius:10px;min-width:0}
-  .search-symbol{font-size:16px;padding:0 6px 0 9px}
-  .global-search-wrap input{font-size:16px;padding:7px 2px}
-  .global-search-wrap input::placeholder{font-size:12px}
-  .search-clear{width:30px;height:32px;font-size:20px}
-  #homeToolbar .nav-pill{min-width:42px!important;padding:5px 6px!important;border-radius:9px;font-size:10px;gap:2px;white-space:nowrap}
-  #homeToolbar .nav-pill .np-ico{font-size:15px}
-  #menuToggle{font-size:19px!important;padding:5px 8px!important;min-width:34px}
-  #homeToolbar>div.grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;max-width:none!important}
-  #homeToolbar .inp{min-width:0;width:100%;height:33px;min-height:33px;padding:5px 7px;font-size:11px;line-height:1.2;border-radius:8px;background-position:right 5px center}
-  #homeToolbar select.inp{padding-right:20px;text-overflow:ellipsis;white-space:nowrap}
-  #homeToolbar input[type=date].inp{font-size:11px;padding-left:6px;padding-right:3px}
-  main.flex-1{padding:8px!important;min-width:0}
-  #histTableWrap{max-height:calc(100dvh - 235px)!important;max-height:calc(100vh - 235px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .nav-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-}
-@media(max-width:380px){
-  .brand-sub{display:none}
-  #homeToolbar .nav-pill{min-width:37px!important;padding:5px 4px!important;font-size:9px}
-  #homeToolbar .inp{font-size:10px;padding-left:5px;padding-right:5px}
-}
 #modal{z-index:90}
 #modalBody{overscroll-behavior:contain;min-width:0;max-width:100%;box-sizing:border-box}
 #firebasePanel input,#firebasePanel button,#firebasePanel .grid{min-width:0;max-width:100%;box-sizing:border-box}
 #firebasePanel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 button{-webkit-tap-highlight-color:transparent}
-/* Tô nền xanh biển số đang tồn bãi; xe đã xuất hiển thị chữ thường */
-.plate-in-yard{display:inline-block;background:#16a34a;color:#fff!important;padding:3px 8px;border-radius:7px;font-weight:800;letter-spacing:.2px;box-shadow:0 1px 2px rgba(22,163,74,.18)}
-/* QLBX34 chat workspace — APK only */
-#appShell{max-width:none!important;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;background:#f7f9fc}
-#appShell>.app-topbar,#homeToolbar{display:none!important}
-#chatWorkspace{height:100%;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 72px;background:#fff}
-#chatRail{grid-column:1;grid-row:1/4;border-right:1px solid #e5eaf0;background:#f8fafc;padding:12px 9px;overflow:auto}
-#chatHead{grid-column:2;grid-row:1;border-bottom:1px solid #e8edf3;display:flex;align-items:center;gap:10px;padding:0 15px;background:#fff}
-#chatContent{grid-column:2;grid-row:2;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px;background:#f7f9fc}
-#chatContent main{min-height:100%;padding:0!important;max-width:1100px;margin:auto}
-#chatComposer{grid-column:2;grid-row:3;border-top:1px solid #e8edf3;background:#fff;padding:9px 13px;display:flex;gap:8px;align-items:center}
-#chatComposer input{flex:1;min-width:0;height:45px;border:1px solid #d8e0e8;border-radius:24px;padding:0 15px;font-size:16px}
-.chat-thread{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:10px;border:0;border-radius:12px;background:transparent;color:#334155;font-weight:650;font-size:13px;margin:3px 0}
-.chat-thread.active{background:#dcfce7;color:#166534}
-.chat-thread .thread-icon{width:33px;height:33px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:17px;flex:none}
-#chatWelcome{max-width:680px;margin:12px auto;background:#fff;border:1px solid #e5eaf0;border-radius:16px;padding:20px}
-#chatWelcome h2{font-size:18px;font-weight:800;margin:0 0 6px;color:#0f172a}
-#chatWelcome p{font-size:13px;line-height:1.6;color:#64748b;margin:0}
-@media(max-width:680px){
-#chatWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:52px 54px minmax(0,1fr) 68px}
-#chatHead{grid-column:1;grid-row:1;padding:0 13px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-#chatRail{grid-column:1;grid-row:2;border:0;border-bottom:1px solid #e5eaf0;padding:6px 8px;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;background:#fff}
-#chatRail .rail-label{display:none}.chat-thread{width:auto;flex:none;padding:5px 9px;gap:5px;font-size:12px;margin:0;border:1px solid #edf1f5;border-radius:12px}
-.chat-thread.active{background:#dcfce7;color:#166534;border-color:#bbf7d0}
-.chat-thread .thread-icon{width:28px;height:28px;font-size:15px}
-#chatContent{grid-column:1;grid-row:3;padding:9px;background:#f3f6fa}
-#chatContent main{max-width:100%;padding:0!important}
-#chatWelcome{max-width:100%;margin:5px 0 12px;padding:15px;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-#chatComposer{grid-column:1;grid-row:4;padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(15,23,42,.04)}
-#chatComposer input{height:45px;background:#f8fafc;border-color:#e2e8f0}
-#chatComposer button{min-width:48px;width:48px;height:48px!important;border-radius:50%!important;font-size:20px}
-}</style>
+</style>
 </head>
 <body>
 <div id="appShell">
@@ -160,33 +136,21 @@ button{-webkit-tap-highlight-color:transparent}
     <div class="brand-lockup">
       <div class="brand-mark">34</div>
       <div>
-        <div class="brand-title">BÃI XE 34</div>
-        <div class="brand-sub">HỆ THỐNG QUẢN LÝ BÃI XE ERP</div>
+        <div class="brand-title">Hệ thống quản lý bãi xe 34</div>
       </div>
     </div>
     <div class="flex items-center gap-2">
       <div class="header-status" id="syncStatus"><span class="status-dot"></span><span>Đang chạy Offline</span></div>
-
     </div>
   </header>
 
-  <section class="workspace-head" id="homeToolbar" style="position:sticky;top:60px;z-index:35;box-shadow:0 2px 8px rgba(15,23,42,.06)">
+  <section class="workspace-head" id="homeToolbar">
     <div class="flex items-center gap-2 mb-2">
       <div class="global-search-wrap flex-1">
         <span class="search-symbol">🔎</span>
         <input id="globalSearch" type="text" inputmode="text" placeholder="Tìm biển số, VIN, dòng xe…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
         <button type="button" class="search-clear" onclick="clearGlobalSearch()" aria-label="Xóa tìm kiếm">×</button>
         <div id="globalSuggest" class="search-suggestions hidden"></div>
-      </div>
-      <button type="button" class="nav-pill" onclick="openNewImportDialog()" aria-label="Nhập xe" title="Nhập xe" style="min-width:54px;padding:8px;border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8"><span class="np-ico">🚘</span><span>Nhập xe</span></button>
-      <div class="relative">
-        <button type="button" class="btn" id="menuToggle" onclick="toggleMainMenu()" aria-label="Mở menu" style="font-size:22px;padding:7px 12px">☰</button>
-        <div id="mainMenu" class="hidden absolute right-0 top-full mt-2 bg-white border border-slate-200 rounded-xl shadow-xl p-2" style="min-width:210px;z-index:60">
-          <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100 font-semibold" onclick="setTab('hist');toggleMainMenu(false)">🏠 Trang chủ</button>
-          <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="setTab('dash');toggleMainMenu(false)">🗺️ Sơ đồ bãi xe</button>
-          <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="setTab('report');toggleMainMenu(false)">📊 Báo cáo</button>
-          <button class="w-full text-left p-2 rounded-lg hover:bg-slate-100" onclick="setTab('settings');toggleMainMenu(false)">⚙️ Cài đặt / Excel / Sao lưu</button>
-        </div>
       </div>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" style="max-width:760px">
@@ -198,49 +162,138 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
   </section>
 
-  <div id="chatWorkspace">
-<nav id="chatRail" aria-label="Cuộc trò chuyện">
-<div class="rail-label" style="font-size:10px;font-weight:800;color:#94a3b8;padding:6px 9px">QLBX34 · HỘI THOẠI</div>
-<button class="chat-thread" data-thread="import" onclick="switchChatThread('import')"><span class="thread-icon">🚘</span>Nhập xe</button>
-<button class="chat-thread" data-thread="export" onclick="switchChatThread('export')"><span class="thread-icon">📤</span>Xuất xe</button>
-<button class="chat-thread" data-thread="search" onclick="switchChatThread('search')"><span class="thread-icon">🔎</span>Tìm xe</button>
-<button class="chat-thread" data-thread="diagram" onclick="switchChatThread('diagram')"><span class="thread-icon">🗺️</span>Sơ đồ</button>
-<button class="chat-thread" data-thread="report" onclick="switchChatThread('report')"><span class="thread-icon">📊</span>Báo cáo</button>
-<button class="chat-thread" data-thread="settings" onclick="switchChatThread('settings')"><span class="thread-icon">⚙️</span>Cài đặt</button>
-</nav>
-<header id="chatHead"><div style="width:32px;height:32px;border-radius:10px;background:#16a34a;color:white;display:grid;place-items:center;font-weight:900">34</div><div><div id="chatThreadName" style="font-weight:800;color:#0f172a">Tìm xe</div><div style="font-size:11px;color:#64748b">Quản lý bãi xe 34</div></div><span style="margin-left:auto;font-size:11px;color:#15803d">● Offline</span></header>
-<div id="chatContent"><main class="flex-1 p-3 sm:p-5">
-    <div id="actionPanel" class="hidden card p-3 sm:p-4 mb-4 border-2 border-blue-200 bg-blue-50/30"></div>
-    <section id="tab-dash" class="hidden"><div id="dashBox"></div></section>
-    <section id="tab-hist"><div id="histBox"></div></section>
-    <section id="tab-report" class="hidden"><div id="reportBox"></div></section>
-    <section id="tab-settings" class="hidden"><div id="settingsBox"></div></section>
-  </main><div id="chatWelcome"><h2>Tra cứu thông tin xe</h2><p>Nhập một phần biển số hoặc 6 số VIN để tìm xe trong bãi.</p></div></div><form id="chatComposer" onsubmit="submitChatComposer(event)"><input id="chatInput" autocomplete="off" placeholder="Tìm 5 số cuối biển số hoặc 6 số VIN…"><button class="btn btn-primary" type="submit" style="height:44px;border-radius:22px">➤</button></form></div>
+  <div id="chatWorkspace" class="mode-list">
+    <!-- Thanh tiêu đề trên cùng màu Xanh Dương Zalo + Nút Cài đặt hình Bánh răng -->
+    <header id="chatHead">
+      <button type="button" class="zalo-back-btn" onclick="backToThreadList()" aria-label="Quay lại danh sách">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;flex:none">34</div>
+      <div style="min-width:0;flex:1">
+        <div id="chatHeaderTitle" style="font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Hệ thống quản lý bãi xe 34</div>
+        <div id="chatHeaderSub" style="font-size:11.5px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chọn mục hội thoại để thao tác</div>
+      </div>
+      <button type="button" class="zalo-gear-btn" onclick="switchChatThread('settings')" aria-label="Cài đặt hệ thống" title="Cài đặt hệ thống">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+    </header>
+
+    <!-- Danh sách tin nhắn như tin nhắn người nhắn (Nhập, Xuất, Tìm, Sơ đồ, Báo cáo) -->
+    <nav id="chatRail" aria-label="Danh sách chức năng hội thoại">
+      <div class="zalo-list-head">
+        <span>Tin nhắn nghiệp vụ</span>
+        <button type="button" onclick="openAiCameraModal()" style="border:0;background:#E5F0FF;color:#0068FF;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          Chụp ảnh
+        </button>
+      </div>
+
+      <button class="chat-thread" data-thread="import" onclick="switchChatThread('import')">
+        <div class="thread-avatar" style="background:linear-gradient(135deg,#0068FF,#2563EB)">📥</div>
+        <div class="thread-body">
+          <div class="thread-top">
+            <span class="thread-title">Nhập</span>
+            <span class="pq-badge hidden" id="badge-import">0</span>
+          </div>
+          <div class="thread-preview" id="preview-import">Treo chờ nhập xe & ảnh đính kèm</div>
+        </div>
+      </button>
+
+      <button class="chat-thread" data-thread="export" onclick="switchChatThread('export')">
+        <div class="thread-avatar" style="background:linear-gradient(135deg,#EA580C,#F97316)">📤</div>
+        <div class="thread-body">
+          <div class="thread-top">
+            <span class="thread-title">Xuất</span>
+            <span class="pq-badge hidden" id="badge-export">0</span>
+          </div>
+          <div class="thread-preview" id="preview-export">Treo chờ xuất xe & xác nhận giao</div>
+        </div>
+      </button>
+
+      <button class="chat-thread" data-thread="search" onclick="switchChatThread('search')">
+        <div class="thread-avatar" style="background:linear-gradient(135deg,#0284C7,#0EA5E9)">🔎</div>
+        <div class="thread-body">
+          <div class="thread-top">
+            <span class="thread-title">Tìm</span>
+            <span class="thread-time" id="stat-total-in">0 xe</span>
+          </div>
+          <div class="thread-preview">Tra cứu biển số, VIN, lịch sử ra vào</div>
+        </div>
+      </button>
+
+      <button class="chat-thread" data-thread="diagram" onclick="switchChatThread('diagram')">
+        <div class="thread-avatar" style="background:linear-gradient(135deg,#0D9488,#14B8A6)">🗺️</div>
+        <div class="thread-body">
+          <div class="thread-top">
+            <span class="thread-title">Sơ đồ</span>
+            <span class="thread-time">5 Dãy</span>
+          </div>
+          <div class="thread-preview">Sơ đồ vị trí bãi xe & xếp ô trống</div>
+        </div>
+      </button>
+
+      <button class="chat-thread" data-thread="report" onclick="switchChatThread('report')">
+        <div class="thread-avatar" style="background:linear-gradient(135deg,#4F46E5,#6366F1)">📊</div>
+        <div class="thread-body">
+          <div class="thread-top">
+            <span class="thread-title">Báo cáo</span>
+            <span class="thread-time">KPI</span>
+          </div>
+          <div class="thread-preview">Thống kê tồn bãi, tuổi tồn & xuất PNG</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- Khung nội dung hội thoại -->
+    <div id="chatContent">
+      <div id="chatWelcome"></div>
+      <main class="flex-1">
+        <div id="actionPanel" class="hidden card p-3 sm:p-4 mb-3 border-2 border-blue-200 bg-white"></div>
+        <section id="tab-dash" class="hidden"><div id="dashBox"></div></section>
+        <section id="tab-hist" class="hidden"><div id="histBox"></div></section>
+        <section id="tab-report" class="hidden"><div id="reportBox"></div></section>
+        <section id="tab-settings" class="hidden"><div id="settingsBox"></div></section>
+      </main>
+    </div>
+
+    <!-- Thanh nhập tin nhắn + Biểu tượng hình máy ảnh AI (tương tự Zalo) -->
+    <form id="chatComposer" onsubmit="submitChatComposer(event)">
+      <button type="button" class="zalo-icon-btn" onclick="openAiCameraModal()" aria-label="Chụp ảnh lưu tạm" title="Chụp ảnh xe để lưu tạm và xác nhận sau">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      </button>
+      <input id="chatInput" type="text" autocomplete="off" placeholder="Nhập biển số hoặc 6 số VIN…">
+      <button class="zalo-send-btn" type="submit" aria-label="Gửi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </form>
+  </div>
 </div>
 
+<!-- Modal chung -->
 <div id="modal" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-3">
   <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[92dvh] overflow-auto shadow-2xl" id="modalBody"></div>
 </div>
+
+<!-- Modal Kết nối Firebase -->
 <div id="firebasePanel" class="fixed inset-0 hidden items-start sm:items-center justify-center bg-black/50 p-2 sm:p-3" style="z-index:100;overflow-y:auto;overscroll-behavior:contain">
-  <div class="bg-white rounded-2xl w-full max-w-md p-3 sm:p-4 shadow-2xl" style="max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;min-width:0">
+  <div class="bg-white rounded-2xl w-full max-w-md p-3 sm:p-4 shadow-2xl" style="max-height:calc(100dvh - 16px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;min-width:0">
     <div class="flex items-center justify-between mb-2">
       <b class="text-lg text-navy">☁️ Kết nối Firebase</b>
       <button type="button" class="btn btn-sm" onclick="closeFirebasePanel()">✕</button>
     </div>
-    <p class="text-xs text-slate-500 mb-3">Trang chủ đọc dữ liệu IndexedDB trước để hiển thị nhanh. Đăng nhập không tự tải toàn bộ lịch sử Cloud; bạn chủ động chọn tải Cloud hoặc ghi dữ liệu máy lên Firebase Realtime Database.</p>
+    <p class="text-xs text-slate-500 mb-3">Trang chủ đọc dữ liệu IndexedDB trước để hiển thị nhanh. Bạn chủ động chọn tải Cloud hoặc ghi dữ liệu máy lên Firebase Realtime Database.</p>
     <div id="firebaseSignedOut">
       <label class="text-sm font-semibold block mb-1" for="fbEmail">Email quản trị</label>
       <input id="fbEmail" class="inp mb-2" type="email" autocomplete="username" placeholder="Email đã tạo trong Firebase Authentication">
       <label class="text-sm font-semibold block mb-1" for="fbPassword">Mật khẩu</label>
       <input id="fbPassword" class="inp mb-3" type="password" autocomplete="current-password" placeholder="Mật khẩu Firebase">
       <button type="button" class="btn btn-primary w-full" id="fbLoginBtn" onclick="firebaseLogin()">Đăng nhập Firebase</button>
-      <p class="text-xs text-slate-500 mt-2">Tài khoản phải được tạo trước trong Firebase Console → Authentication → Users.</p>
     </div>
     <div id="firebaseSignedIn" class="hidden">
-      <div class="rounded-xl bg-green-50 border border-green-200 p-3 text-sm mb-3">
-        <div class="font-bold text-green-800">Đã đăng nhập Firebase</div>
-        <div id="fbUserEmail" class="text-green-700 break-all"></div>
-        <div id="fbSyncDetail" class="text-xs text-green-700 mt-1">Đang chuẩn bị đồng bộ…</div>
+      <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-sm mb-3">
+        <div class="font-bold text-navy">Đã đăng nhập Firebase</div>
+        <div id="fbUserEmail" class="text-blue-700 break-all"></div>
+        <div id="fbSyncDetail" class="text-xs text-blue-700 mt-1">Đang chuẩn bị đồng bộ…</div>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" class="btn btn-primary" onclick="firebaseSyncNow()">↑ Ghi dữ liệu máy lên Cloud</button>
@@ -251,24 +304,24 @@ button{-webkit-tap-highlight-color:transparent}
         <div class="flex items-center justify-between gap-2"><b class="text-sm text-navy">📊 Theo dõi băng thông & dung lượng Firebase</b><button type="button" class="btn btn-sm" onclick="renderFirebaseUsage()">Làm mới</button></div>
         <div id="fbUsageSummary" class="text-xs text-slate-600 mt-2">Đang tính dung lượng…</div>
         <div id="fbUsageLog" class="text-[11px] text-slate-500 mt-2 max-h-28 overflow-auto"></div>
-        <p class="text-[10px] text-slate-500 mt-2">Số liệu trong ứng dụng là ước tính theo kích thước JSON của các lần đọc/ghi mà ứng dụng ghi nhận; không phải bộ đếm lưu lượng mạng thực tế và có thể lệch do overhead, giao thức realtime hoặc thiết bị khác. Nhật ký lưu riêng trên trình duyệt/thiết bị này. Đối chiếu số chính thức tại Firebase Console → Realtime Database → Usage. Gói Spark hiện có 1 GB lưu trữ và 10 GB tải xuống/tháng.</p>
       </div>
     </div>
     <div id="fbError" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-2 mt-3"></div>
-    <div class="text-[11px] text-slate-400 mt-3">Không chia sẻ mật khẩu Firebase. Chỉ đăng nhập trên thiết bị tin cậy.</div>
   </div>
 </div>
+
 <div id="toast"></div>
 <input type="file" id="fileJson" accept=".json,application/json" class="hidden">
 <input type="file" id="fileXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
 <input type="file" id="fileOpsXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+<input type="file" id="aiCameraInput" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="aiGalleryInput" accept="image/*" class="hidden">
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-/* ================== TIỆN ÍCH ================== */
-// Firebase Web SDK (Realtime Database + Email/Password Authentication)
+/* ================== TIỆN ÍCH CƠ BẢN ================== */
 const firebaseConfig = {
   apiKey: "AIzaSyDrMV8t3UTbanAsX5kvbvd6ft6kMxcTS6s",
   authDomain: "new-erp-608f6.firebaseapp.com",
@@ -283,8 +336,8 @@ let firebaseApp=null, firebaseAuth=null, firebaseDb=null, firebaseUser=null;
 let cloudReady=false, cloudApplying=false, cloudTimer=null, cloudListener=null;
 const CLOUD_STATE_PATH = uid => `users/${uid}/erp_bai_xe_34/state`;
 const FB_USAGE_KEY='qlbx34_firebase_usage_v1';
-const FB_FREE_DOWNLOAD=10*1024**3; // Spark: 10 GB tải xuống/tháng
-const FB_FREE_STORAGE=1*1024**3;  // Spark: 1 GB dữ liệu lưu trữ
+const FB_FREE_DOWNLOAD=10*1024**3;
+const FB_FREE_STORAGE=1*1024**3;
 function fbByteSize(value){
   try{return new TextEncoder().encode(typeof value==='string'?value:JSON.stringify(value)).length;}
   catch(e){return new Blob([typeof value==='string'?value:JSON.stringify(value)]).size;}
@@ -298,9 +351,8 @@ function fbUsageRead(){
 function fbUsageRecord(kind,label,bytes,detail=''){
   const u=fbUsageRead();
   u.events.push({at:Date.now(),kind,label:String(label||''),bytes:Math.max(0,Number(bytes)||0),detail:String(detail||'')});
-  // Giữ tối đa 2.000 sự kiện gần nhất để lịch sử đo không phình lớn.
   u.events=u.events.slice(-2000);
-  try{localStorage.setItem(FB_USAGE_KEY,JSON.stringify(u));}catch(e){console.warn('[Firebase usage] Không lưu được nhật ký đo trên thiết bị.',e);}
+  try{localStorage.setItem(FB_USAGE_KEY,JSON.stringify(u));}catch(e){}
   renderFirebaseUsage();
 }
 function fbFmtBytes(n){
@@ -320,28 +372,19 @@ function renderFirebaseUsage(){
   const elapsedDays=Math.max(1,now.getDate());
   const projectedUp=up/elapsedDays*daysInMonth,projectedDown=down/elapsedDays*daysInMonth;
   const stored=fbByteSize(S||{}),downPct=Math.min(100,down/FB_FREE_DOWNLOAD*100),projectedPct=projectedDown/FB_FREE_DOWNLOAD*100,storedPct=Math.min(100,stored/FB_FREE_STORAGE*100);
-  const upCount=cur.filter(x=>x.kind==='up').length,downCount=cur.filter(x=>x.kind==='down').length;
-  const status=projectedPct>=95?'Gần chạm hạn mức tải xuống':projectedPct>=80?'Cần theo dõi tải xuống':'Trong ngưỡng theo dõi';
-  const statusColor=projectedPct>=95?'#b91c1c':projectedPct>=80?'#b45309':'#15803d';
   box.innerHTML=`
-    <div class="text-[10px] text-slate-500 mb-2">Tháng ${month} · nhật ký ước tính trên thiết bị này</div>
     <div class="grid grid-cols-2 gap-2">
-      <div class="rounded-lg bg-white p-2"><span class="text-slate-500">Tải lên đã ghi nhận</span><div class="font-bold text-navy">${fbFmtBytes(up)}</div><div class="text-[10px]">${upCount} lần ghi dữ liệu</div></div>
-      <div class="rounded-lg bg-white p-2"><span class="text-slate-500">Tải xuống đã ghi nhận</span><div class="font-bold text-navy">${fbFmtBytes(down)}</div><div class="text-[10px]">${downCount} lần nhận dữ liệu</div></div>
-      <div class="rounded-lg bg-white p-2"><span class="text-slate-500">Dự báo tải lên cuối tháng</span><div class="font-bold">${fbFmtBytes(projectedUp)}</div><div class="text-[10px]">Tham khảo, không phải hạn mức Spark</div></div>
-      <div class="rounded-lg bg-white p-2"><span class="text-slate-500">Dự báo tải xuống cuối tháng</span><div class="font-bold">${fbFmtBytes(projectedDown)}</div><div class="text-[10px]">Hạn mức Spark: 10 GB/tháng</div></div>
+      <div class="rounded-lg bg-white p-2"><span class="text-slate-500">Tải lên</span><div class="font-bold text-navy">${fbFmtBytes(up)}</div></div>
+      <div class="rounded-lg bg-white p-2"><span class="text-slate-500">Tải xuống</span><div class="font-bold text-navy">${fbFmtBytes(down)}</div></div>
     </div>
-    <div class="mt-3"><div class="flex justify-between gap-2 text-[10px]"><b>Tải xuống tháng này</b><b>${downPct.toFixed(2)}% / 10 GB</b></div><div class="mt-1 h-2 rounded bg-white overflow-hidden"><div style="height:100%;width:${downPct}%;background:${downPct>=95?'#dc2626':downPct>=80?'#d97706':'#16a34a'}"></div></div></div>
-    <div class="mt-2"><div class="flex justify-between gap-2 text-[10px]"><b>Dự báo cuối tháng</b><b>${projectedPct.toFixed(2)}% / 10 GB</b></div><div class="mt-1 h-2 rounded bg-white overflow-hidden"><div style="height:100%;width:${Math.min(100,projectedPct)}%;background:${projectedPct>=95?'#dc2626':projectedPct>=80?'#d97706':'#16a34a'}"></div></div><div class="text-[10px] mt-1" style="color:${statusColor}">${status}</div></div>
-    <div class="mt-3 rounded-lg bg-white p-2"><div class="flex justify-between text-[10px]"><b>Kích thước dữ liệu ERP hiện tại (ước tính)</b><b>${fbFmtBytes(stored)} / 1 GB</b></div><div class="mt-1 h-2 rounded bg-slate-100 overflow-hidden"><div style="height:100%;width:${storedPct}%;background:${storedPct>=90?'#dc2626':storedPct>=75?'#d97706':'#2563eb'}"></div></div><div class="text-[10px] text-slate-500 mt-1">${storedPct.toFixed(2)}% hạn mức lưu trữ Spark, chưa gồm overhead của Firebase</div></div>
-    <div class="text-[10px] text-slate-500 mt-2">Còn lại theo nhật ký tải xuống: ${fbFmtBytes(Math.max(0,FB_FREE_DOWNLOAD-down))}. Dự báo tính tuyến tính theo số ngày đã qua trong tháng.</div>`;
+    <div class="mt-2 text-[11px]">Dung lượng ước tính: <b>${fbFmtBytes(stored)}</b> (${storedPct.toFixed(2)}%) · Tải xuống tháng: <b>${downPct.toFixed(2)}%</b></div>`;
   const log=document.getElementById('fbUsageLog');
-  if(log){log.innerHTML=events.slice(-10).reverse().map(x=>`<div class="flex justify-between gap-2 border-t border-blue-100 py-1"><span>${new Date(x.at).toLocaleString('vi-VN')} · ${esc(x.label)}</span><b>${x.kind==='up'?'↑':'↓'} ${fbFmtBytes(x.bytes)}</b></div>`).join('')||'Chưa ghi nhận thao tác Firebase nào trên thiết bị này.';}
+  if(log){log.innerHTML=events.slice(-8).reverse().map(x=>`<div class="flex justify-between gap-2 border-t border-blue-100 py-1"><span>${new Date(x.at).toLocaleString('vi-VN')} · ${esc(x.label)}</span><b>${x.kind==='up'?'↑':'↓'} ${fbFmtBytes(x.bytes)}</b></div>`).join('')||'Chưa có thao tác.';}
 }
 
 function initFirebase(){
   if(firebaseApp) return;
-  if(!window.firebase || !firebase.app) throw new Error('Không tải được Firebase SDK. Kiểm tra kết nối Internet.');
+  if(!window.firebase || !firebase.app) throw new Error('Không tải được Firebase SDK.');
   firebaseApp=firebase.initializeApp(firebaseConfig);
   firebaseAuth=firebase.auth();
   firebaseDb=firebase.database();
@@ -349,10 +392,9 @@ function initFirebase(){
     firebaseUser=user||null;
     cloudReady=false;
     if(user){
-      // Ưu tiên dữ liệu IndexedDB; không tự tải toàn bộ lịch sử Cloud khi đăng nhập.
-      updateFirebaseUI('Đã đăng nhập · đang dùng dữ liệu trên thiết bị');
+      updateFirebaseUI('Đã đăng nhập · đang dùng dữ liệu máy');
       const detail=document.getElementById('fbSyncDetail');
-      if(detail)detail.textContent='Dữ liệu cục bộ đã sẵn sàng. Chọn “Tải dữ liệu Cloud” khi cần nhận dữ liệu từ máy khác.';
+      if(detail)detail.textContent='Dữ liệu cục bộ đã sẵn sàng. Chọn “Tải dữ liệu Cloud” khi cần nhận dữ liệu.';
     }else{
       if(cloudListener && firebaseDb){cloudListener.off();cloudListener=null;}
       updateFirebaseUI('Đang chạy Offline');
@@ -362,23 +404,16 @@ function initFirebase(){
 function firebaseErrorText(e){
   const c=e&&e.code||'';
   const m=e&&e.message||String(e);
-  if(c.includes('permission-denied')) return 'Firebase từ chối quyền. Kiểm tra Realtime Database Rules và trạng thái đăng nhập.';
+  if(c.includes('permission-denied')) return 'Firebase từ chối quyền.';
   if(c.includes('network')) return 'Không có kết nối mạng. Ứng dụng vẫn lưu dữ liệu Offline.';
-  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')) return 'Email hoặc mật khẩu không đúng, hoặc tài khoản chưa được tạo trong Firebase Authentication.';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')) return 'Email hoặc mật khẩu không đúng.';
   return m;
 }
 function showFirebaseError(msg){
   const el=document.getElementById('fbError');
   if(el){el.textContent=msg;el.classList.remove('hidden');}
-  console.error('[Firebase]',msg);
 }
 function updateFirebaseUI(msg){
-  const status=document.getElementById('syncStatus');
-  if(status){
-    status.innerHTML=`<span class="status-dot"></span><span>${esc(msg)}</span>`;
-    status.style.color=firebaseUser?'#15803d':'#64748b';
-    status.style.background=firebaseUser?'#f0fdf4':'#f1f5f9';
-  }
   const signedIn=document.getElementById('firebaseSignedIn');
   const signedOut=document.getElementById('firebaseSignedOut');
   if(signedIn&&signedOut){
@@ -410,58 +445,12 @@ async function firebaseLogin(){
     await firebaseAuth.signInWithEmailAndPassword(email,password);
     document.getElementById('fbPassword').value='';
   }catch(e){showFirebaseError(firebaseErrorText(e));}
-  finally{const b=document.getElementById('fbLoginBtn');if(b){b.disabled=false;b.textContent='Đăng nhập và đồng bộ';}}
+  finally{const b=document.getElementById('fbLoginBtn');if(b){b.disabled=false;b.textContent='Đăng nhập Firebase';}}
 }
 async function firebaseLogout(){
   if(!firebaseAuth)return;
   try{await firebaseAuth.signOut();updateFirebaseUI('Đang chạy Offline');}
   catch(e){showFirebaseError(firebaseErrorText(e));}
-}
-async function connectCloudState(){
-  if(!firebaseUser||!firebaseDb||!S)return;
-  const ref=firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid));
-  if(cloudListener){cloudListener.off();cloudListener=null;}
-  const snap=await ref.once('value');
-  if(snap.exists()) fbUsageRecord('down','Đọc dữ liệu khi đăng nhập',fbByteSize(snap.val()));
-  if(snap.exists()){
-    const remote=snap.val();
-    if(remote&&remote.vehicles&&remote.visits&&remote.settings){
-      cloudApplying=true;
-      S=remote;
-      await idbPutState();
-      cloudApplying=false;
-      refresh();
-      updateFirebaseUI('Đã tải dữ liệu từ Cloud');
-    }else{
-      throw new Error('Dữ liệu trên Firebase không đúng cấu trúc ERP; chưa ghi đè dữ liệu hiện tại.');
-    }
-  }else{
-    if(S.isDemoSeed){
-      cloudReady=false;
-      updateFirebaseUI('Cloud trống · chưa tải dữ liệu mẫu');
-      showFirebaseError('Firebase đang trống và ứng dụng đang dùng dữ liệu mẫu. Hãy nhập dữ liệu thực tế từ Excel/JSON trước, sau đó bấm “Đồng bộ ngay” để đưa dữ liệu lên Cloud. Không tự động tải dữ liệu mẫu lên Firebase.');
-      return;
-    }
-    await ref.set(S);
-    fbUsageRecord('up','Tải dữ liệu ban đầu lên Cloud',fbByteSize(S));
-    updateFirebaseUI('Đã tải dữ liệu hiện tại lên Cloud');
-  }
-  cloudReady=true;
-  cloudListener=ref;
-  cloudListener.on('value',async snapshot=>{
-    if(!cloudReady||cloudApplying||!snapshot.exists())return;
-    const remote=snapshot.val();
-    if(!remote||!remote.vehicles||!remote.visits||!remote.settings)return;
-    if(Number(remote.updatedAt||0)>Number(S.updatedAt||0)){
-      fbUsageRecord('down','Nhận dữ liệu qua đồng bộ thời gian thực',fbByteSize(remote));
-      cloudApplying=true;
-      S=remote;
-      await idbPutState();
-      refresh();
-      cloudApplying=false;
-      updateFirebaseUI('Đã nhận cập nhật từ thiết bị khác');
-    }
-  },err=>{showFirebaseError(firebaseErrorText(err));updateFirebaseUI('Lỗi quyền Cloud');});
 }
 function queueFirebaseSync(){
   if(!firebaseUser||!cloudReady||cloudApplying)return;
@@ -471,24 +460,20 @@ function queueFirebaseSync(){
       const payload=JSON.parse(JSON.stringify(S));
       await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(payload);
       fbUsageRecord('up','Ghi đồng bộ tự động',fbByteSize(payload));
-      updateFirebaseUI('Đã đồng bộ Cloud');
-    }catch(e){
-      showFirebaseError(firebaseErrorText(e));
-      updateFirebaseUI('Lưu máy · Cloud lỗi');
-    }
+    }catch(e){}
   },700);
 }
 async function firebasePullNow(){
   if(!firebaseUser||!firebaseDb){showFirebaseError('Hãy đăng nhập Firebase trước.');return;}
-  if(!await askConfirm('Tải dữ liệu Cloud?', 'Đây là thao tác tải toàn bộ dữ liệu Cloud hiện có về thiết bị và thay thế dữ liệu IndexedDB. Không thực hiện nếu chưa có backup JSON mới nhất.', 'Tải toàn bộ', true))return;
+  if(!await askConfirm('Tải dữ liệu Cloud?', 'Thao tác sẽ tải dữ liệu Cloud về thiết bị và thay thế dữ liệu IndexedDB hiện tại.', 'Tải toàn bộ', true))return;
   try{
     cloudReady=false;
     const ref=firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid));
     const snap=await ref.once('value');
-    if(!snap.exists()){showFirebaseError('Firebase chưa có dữ liệu. Không có gì để tải.');return;}
+    if(!snap.exists()){showFirebaseError('Firebase chưa có dữ liệu.');return;}
     const remote=snap.val();
     if(!remote||!remote.vehicles||!Array.isArray(remote.visits)||!remote.settings)throw new Error('Dữ liệu Cloud không đúng cấu trúc ERP.');
-    fbUsageRecord('down','Người dùng chủ động tải dữ liệu Cloud',fbByteSize(remote));
+    fbUsageRecord('down','Tải dữ liệu Cloud',fbByteSize(remote));
     cloudApplying=true;S=remote;await idbPutState();cloudApplying=false;refresh();
     cloudReady=true;
     if(cloudListener){cloudListener.off();cloudListener=null;}
@@ -504,6 +489,7 @@ async function firebasePullNow(){
     },err=>showFirebaseError(firebaseErrorText(err)));
     updateFirebaseUI('Đã tải dữ liệu Cloud thành công');
     const d=document.getElementById('fbSyncDetail');if(d)d.textContent='Đã tải dữ liệu Cloud lúc '+new Date().toLocaleString('vi-VN');
+    toast('Đã tải dữ liệu Cloud thành công · đã bật đồng bộ realtime');
   }catch(e){cloudApplying=false;showFirebaseError(firebaseErrorText(e));}
 }
 async function firebaseSyncNow(){
@@ -513,8 +499,7 @@ async function firebaseSyncNow(){
     await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(S);
     fbUsageRecord('up','Ghi đồng bộ thủ công',fbByteSize(S));
     cloudReady=true;
-    updateFirebaseUI('Đã tải dữ liệu trên thiết bị lên Cloud');
-    const d=document.getElementById('fbSyncDetail');if(d)d.textContent='Đồng bộ lên Cloud thành công lúc '+new Date().toLocaleString('vi-VN')+'. Trang chủ vẫn ưu tiên IndexedDB.';
+    toast('Đã tải dữ liệu lên Cloud');
   }catch(e){showFirebaseError(firebaseErrorText(e));}
 }
 
@@ -529,7 +514,7 @@ const diff=(a,b)=>Math.round((toD(b)-toD(a))/864e5);
 const fmt=iso=>iso?iso.split('-').reverse().join('/'):'0 (Thiếu ngày)';
 const shortD=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7):'';
 const mondayOf=iso=>addDays(iso,-((toD(iso).getUTCDay()+6)%7));
-const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().trim();
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
 const cleanId=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const isFullPlate=s=>/^\d{2}[A-Z]{1,2}\d{4,6}$/.test(s);
 const isShortPlate=s=>/^\d{4,5}$/.test(s);
@@ -546,10 +531,10 @@ function nextTempKey(){
   while(S.vehicles['CHUA-RO-'+p2(n)]) n++;
   return 'CHUA-RO-'+p2(n);
 }
-function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600);}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800);}
 function countBy(arr,fn){const m={};arr.forEach(x=>{const k=fn(x);m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));}
 
-/* ================== TẢI FILE / CHIA SẺ CHUẨN APK ================== */
+/* ================== TẢI FILE / LƯU ẢNH CHUẨN APK ================== */
 async function saveOrShareBlob(blob, filename){
   const mime=blob.type||'application/octet-stream';
   const toBase64=()=>new Promise((resolve,reject)=>{
@@ -559,7 +544,6 @@ async function saveOrShareBlob(blob, filename){
     reader.readAsDataURL(blob);
   });
 
-  // Ưu tiên cầu nối Android cũ nếu có; lỗi không được chặn các phương án dự phòng.
   const androidFile=window.AndroidFile;
   if(androidFile && typeof androidFile.saveFile==='function'){
     try{
@@ -567,11 +551,9 @@ async function saveOrShareBlob(blob, filename){
       if(!base64)throw new Error('File xuất ra đang rỗng.');
       const uri=androidFile.saveFile(filename,mime,base64);
       if(uri){toast('Đã lưu file vào điện thoại.');return true;}
-      throw new Error('Android chưa xác nhận lưu file.');
-    }catch(e){console.warn('AndroidFile save failed; thử phương án khác:',e);}
+    }catch(e){console.warn('AndroidFile save failed:',e);}
   }
 
-  // Capacitor plugin FileExport sử dụng ACTION_CREATE_DOCUMENT.
   const cap=window.Capacitor;
   if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()){
     try{
@@ -583,10 +565,8 @@ async function saveOrShareBlob(blob, filename){
         if(!base64)throw new Error('File xuất ra đang rỗng.');
         const saved=await FileExport.saveFile({filename,mimeType:mime,data:base64});
         if(saved && (saved.uri||saved.bytes)){toast('Đã lưu file.');return true;}
-        throw new Error('Android chưa xác nhận lưu file.');
       }
-    }catch(e){console.warn('Capacitor FileExport failed; thử chia sẻ:',e);}
-    // Chia sẻ file Android: người dùng có thể chọn Lưu vào Tệp/Drive/Zalo.
+    }catch(e){console.warn('Capacitor FileExport failed:',e);}
     try{
       if(navigator.canShare && navigator.share){
         const file=new File([blob],filename,{type:mime});
@@ -597,11 +577,9 @@ async function saveOrShareBlob(blob, filename){
       }
     }catch(e){
       if(e && e.name==='AbortError')return false;
-      console.warn('Android share failed; thử tải xuống:',e);
     }
   }
 
-  // Dự phòng cuối: tải xuống qua WebView/trình duyệt.
   try{
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
@@ -610,13 +588,12 @@ async function saveOrShareBlob(blob, filename){
     setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},15000);
     return true;
   }catch(e){
-    console.error('File download failed:',e);
     toast('Không thể xuất file: '+(e.message||e));
     return false;
   }
 }
 
-/* ================== EXCEL (.XLSX) THUẦN JS — CHẠY OFFLINE TRÊN APK ================== */
+/* ================== EXCEL (.XLSX) THUẦN JS ================== */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
 function zipStore(files){
@@ -640,7 +617,7 @@ function buildXlsx(sheets){
    {name:'_rels/.rels',data:`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RN}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
    {name:'xl/workbook.xml',data:`${H}<workbook xmlns="${NS}" xmlns:r="${RN}"><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name.replace(/[\[\]:*?\/\\]/g,'-').slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
    {name:'xl/_rels/workbook.xml.rels',data:`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${RN}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${RN}/styles" Target="styles.xml"/></Relationships>`},
-   {name:'xl/styles.xml',data:`${H}<styleSheet xmlns="${NS}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E62D0"/></fill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`}];
+   {name:'xl/styles.xml',data:`${H}<styleSheet xmlns="${NS}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0068FF"/></fill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`}];
   sheets.forEach((s,i)=>{const hdr=s.hdr??0;
     const rows=s.rows.map((r,ri)=>{const cells=r.map((c,ci)=>{let v=c,sty=ri===hdr?1:0;if(c&&typeof c==='object'){v=c.v;sty=c.s??sty;}if(v===null||v===undefined||v==='')return ri===hdr?`<c r="${colL(ci)}${ri+1}" s="1"/>`:'';
       const ref=`${colL(ci)}${ri+1}`;return typeof v==='number'?`<c r="${ref}"${sty?` s="${sty}"`:''}><v>${v}</v></c>`:`<c r="${ref}"${sty?` s="${sty}"`:''} t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;}).join('');
@@ -662,16 +639,18 @@ async function unzipXlsx(buf){
       catch(e){throw new Error('Không giải nén được file Excel: '+(e.message||''));}};}
   return files;
 }
-async function readXlsxPure(file,headerHints={}){
+async function readXlsxPure(file,headerHints={},onlySheets=null){
   const files=await unzipXlsx(await file.arrayBuffer());const dec=new TextDecoder();
   const txt=async n=>files[n]?dec.decode(await files[n]()):null;const P=s=>new DOMParser().parseFromString(s,'application/xml');
-  const wbx=await txt('xl/workbook.xml');if(!wbx)throw new Error('File không có workbook — không phải .xlsx hợp lệ.');
+  const wbx=await txt('xl/workbook.xml');if(!wbx)throw new Error('File không có workbook.');
   const wb=P(wbx),rels=P(await txt('xl/_rels/workbook.xml.rels')),rm={};
   [...rels.getElementsByTagName('Relationship')].forEach(r=>rm[r.getAttribute('Id')]=r.getAttribute('Target'));
   let ss=[];const sst=await txt('xl/sharedStrings.xml');
   if(sst)ss=[...P(sst).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));
   const out={};
   for(const sh of wb.getElementsByTagName('sheet')){
+    const sheetName=sh.getAttribute('name');
+    if(Array.isArray(onlySheets)&&!onlySheets.includes(sheetName))continue;
     const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let tg=rm[rid];if(!tg)continue;
     tg=tg.replace(/^\//,'');const path=tg.startsWith('xl/')?tg:'xl/'+tg;const x=await txt(path);if(!x)continue;
     const rows=[];
@@ -682,11 +661,10 @@ async function readXlsxPure(file,headerHints={}){
         arr[colIdx(c.getAttribute('r'))]=v;}}
     const nonEmpty=rows.filter(r=>r&&r.some(c=>c!==undefined&&c!==''));
     if(!nonEmpty.length){out[sh.getAttribute('name')]=[];continue;}
-    const sheetName=sh.getAttribute('name');
     const hint=headerHints[sheetName];
     let headerAt=0;
     if(hint){
-      const fold=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const fold=x=>String(x??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
       headerAt=nonEmpty.findIndex(r=>r.some(c=>fold(c)===fold(hint)));
       if(headerAt<0)throw new Error(`Sheet “${sheetName}” không tìm thấy dòng tiêu đề “${hint}”.`);
     }
@@ -696,7 +674,7 @@ async function readXlsxPure(file,headerHints={}){
   return out;
 }
 
-/* ================== INDEXEDDB LƯU TRỮ OFFLINE 100% ================== */
+/* ================== INDEXEDDB LƯU TRỮ OFFLINE ================== */
 const LS='erp_bai_xe_34_v1';
 const DB_NAME='Baixe34ERP',DB_VERSION=1,DB_STORE='app';
 let dbPromise=null;
@@ -752,6 +730,8 @@ async function load(){
   if(S.settings&&S.settings.cloud) delete S.settings.cloud;
   S.settings=S.settings||DEF_SETTINGS();
   if(!Array.isArray(S.settings.customerOutStatuses)) S.settings.customerOutStatuses=['Giao GSM','Chuyển kho Tây Ninh'];
+  S.pendingQueue=Array.isArray(S.pendingQueue)?S.pendingQueue:[];
+  try{LOCAL_PHOTOS_CACHE=await getLocalPhotos();}catch(e){LOCAL_PHOTOS_CACHE={};}
   await idbPutState();
 }
 function save(){
@@ -778,12 +758,8 @@ function isCustomerDeliveryStatus(status){
   const configured=S.settings.customerOutStatuses||['Giao GSM','Chuyển kho Tây Ninh'];
   return configured.some(x=>norm(x)===norm(status));
 }
-// Ngày bắt đầu chu kỳ hiện tại: chỉ reset sau lần xuất có trạng thái giao khách.
-// Các lần xuất/nhập thông thường trong cùng chu kỳ không làm thay đổi ngày này.
 function cycleStartDateOf(key,targetVisit){
   const vehicle=veh(key);
-  // Bản backup có trường Ngày bắt đầu chu kỳ tổng hợp. Với lượt đang tồn tại tại thời điểm nhập,
-  // ưu tiên giá trị đã được kiểm chứng từ sheet Xe trong bãi; lượt mới phát sinh sau đó vẫn tính theo lịch sử.
   if(targetVisit && vehicle.cycleStartOverrideSet && Number(targetVisit.id)===Number(vehicle.cycleStartOverrideVisitId)){
     return isValidInDate(vehicle.cycleStartOverride)?vehicle.cycleStartOverride:null;
   }
@@ -821,24 +797,21 @@ function posOptions(selected,except){
 }
 function ageBadge(v){
   const a=age(v);
-  if(a===null)return '<span class="badge g3" title="Ngày nhập = 0 (thiếu ngày) → tính nhóm >31 ngày">&gt;31 ngày (0)</span>';
+  if(a===null)return '<span class="badge g3">&gt;31 ngày (0)</span>';
   return `<span class="badge g${ageGroup(a)}">${a} ngày</span>`;
 }
 
-/* ---- Dữ liệu mẫu khởi tạo lần đầu ---- */
 function sample(){
   let seed=34;const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
   const pick=a=>a[Math.floor(rnd()*a.length)];
   const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
   const T=todayISO();
-  const st={vehicles:{},visits:[],settings:DEF_SETTINGS(),notes:{},seq:0};
+  const st={vehicles:{},visits:[],settings:DEF_SETTINGS(),notes:{},pendingQueue:[],seq:0};
   const colors=['Trắng','Đen','Xanh','Đỏ','Xám','Bạc','Cam'];
   const mw=[['VFe34',40],['VF 5',16],['Limo Green',16],['VF 8',6],['VF 7',5],['Minio Green',5],['Herio Green',4],['EC Van',3],['Dòng khác',2]];
   const pickModel=()=>{let r=rnd()*100;for(const [m,w] of mw){if((r-=w)<0)return m;}return 'VFe34';};
   const prefixes=['50H','50E','51K','51H','50A','30G','51L'];
   const parties=['Xưởng Dịch vụ','Thông/Kho','Hùng/Kho','CSM','Lan/Kinh doanh','Bảo hành','Tuấn/GSM'];
-  const notes=['','','','Kiểm tra pin','Chờ phụ tùng','Trầy cản trước','Chờ khách xác nhận'];
-  const pickIn=()=>{const r=rnd();return r<.55?'Chờ sửa chữa':r<.75?'Chờ giao GSM':r<.87?'Lưu kho':r<.95?'CSM gửi':'';};
   const used=new Set();
   const newPlate=()=>{let p;do{p=pick(prefixes)+String(ri(10000,99999));}while(used.has(p));used.add(p);return p;};
   const newVin6=()=>{let p;do{p=String(ri(100000,999999));}while(used.has(p));used.add(p);return p;};
@@ -848,56 +821,343 @@ function sample(){
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   const nextIdS=()=>++st.seq;
   const addVisit=o=>{st.visits.push(Object.assign({id:nextIdS(),done:false,outDate:null,statusOut:'',receiver:'',noteOut:'',noteIn:'',pos:'',party:'',statusIn:'',inDate:null,created:Date.now()},o));};
-  const ageList=[];
-  [0,0,0,1,1,1].forEach(a=>ageList.push(a));
-  for(let i=0;i<20;i++)ageList.push(ri(2,10));
-  for(let i=0;i<14;i++)ageList.push(ri(11,20));
-  for(let i=0;i<5;i++)ageList.push(ri(21,24));
-  for(let i=0;i<5;i++)ageList.push(ri(25,30));
-  for(let i=0;i<14;i++)ageList.push(ri(31,70));
-  for(let i=0;i<5;i++)ageList.push(null);
-  ageList.forEach((a,i)=>{
-    const isNew=(i%8===3&&a!==null&&a<=10);
+  [0,1,3,7,12,18,26,35].forEach((a,i)=>{
+    const isNew=(i===2);
     const model=pickModel(),color=pick(colors);
     const k=isNew?mkV('',newVin6(),model,color):mkV(newPlate(),'',model,color);
-    const pos=rnd()<.10?'':pool.pop();
-    addVisit({key:k,inDate:a===null?null:addDays(T,-a),pos,party:pick(parties),statusIn:isNew?'Xe mới lưu kho':pickIn(),noteIn:pick(notes)});
-    if(!isNew&&a!==null&&rnd()<.35){
-      const n=ri(1,2);let end=a+ri(4,15);
-      for(let j=0;j<n;j++){const o=addDays(T,-end),i2=addDays(o,-ri(3,25));addVisit({key:k,inDate:i2,outDate:o,done:true,pos:pick(pool),party:pick(parties),statusIn:pick(['Chờ sửa chữa','Lưu kho']),statusOut:pick(st.settings.statusOut),receiver:pick(parties)});end+=ri(30,60);}
-    }
+    addVisit({key:k,inDate:addDays(T,-a),pos:pool.pop(),party:pick(parties),statusIn:isNew?'Xe mới lưu kho':'Chờ sửa chữa',noteIn:''});
   });
-  const demo=mkV('50H12345','','VF 8','Trắng');
-  [[-55,-45],[-38,-30],[-20,-12]].forEach(([a,b])=>addVisit({key:demo,inDate:addDays(T,a),outDate:addDays(T,b),done:true,pos:pick(pool),party:'Xưởng Dịch vụ',statusIn:'Chờ sửa chữa',statusOut:'Giao khách',receiver:'Khách hàng'}));
-  for(let i=0;i<26;i++){
-    const k=mkV(newPlate(),'',pickModel(),pick(colors));
-    const out=i<7?addDays(T,-(i%6)):addDays(T,-ri(7,80));
-    const nIn=addDays(out,-ri(2,40));
-    addVisit({key:k,inDate:nIn,outDate:out,done:true,pos:pick(pool),party:pick(parties),statusIn:pick(['Chờ sửa chữa','Chờ giao GSM','Lưu kho']),noteIn:pick(notes),statusOut:pick(st.settings.statusOut),receiver:pick(parties)});
-  }
   st.isDemoSeed=true;
   return st;
 }
 
-/* ================== ĐIỀU HƯỚNG 1 TRANG CHỦ DUY NHẤT ================== */
+/* ================== CAMERA LƯU ẢNH TẠM CỤC BỘ (KHÔNG DÙNG AI / KHÔNG GỬI CLOUD) ================== */
+const LOCAL_PHOTOS_KEY='local_photos_v1';
+let LOCAL_PHOTOS_CACHE={};
+async function getLocalPhotos(){
+  const db=await openERPDB();
+  return new Promise((resolve,reject)=>{
+    const r=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).get(LOCAL_PHOTOS_KEY);
+    r.onsuccess=()=>resolve(r.result||{});r.onerror=()=>reject(r.error);
+  });
+}
+async function putLocalPhoto(id,photo){
+  const db=await openERPDB();
+  const all=await getLocalPhotos();all[id]=photo;
+  await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(all,LOCAL_PHOTOS_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  LOCAL_PHOTOS_CACHE=all;
+}
+async function deleteLocalPhoto(id){
+  if(!id)return;
+  const db=await openERPDB();const all=await getLocalPhotos();delete all[id];
+  await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(all,LOCAL_PHOTOS_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  LOCAL_PHOTOS_CACHE=all;
+}
+function compressImageForLocal(file,maxDim=1600,quality=0.86){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=e=>{const img=new Image();img.onload=()=>{
+      let w=img.width,h=img.height;if(w>maxDim||h>maxDim){if(w>h){h=Math.round(h*maxDim/w);w=maxDim;}else{w=Math.round(w*maxDim/h);h=maxDim;}}
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      resolve({dataUrl:c.toDataURL('image/jpeg',quality),mimeType:'image/jpeg',width:w,height:h});
+    };img.onerror=()=>reject(new Error('Không đọc được ảnh.'));img.src=e.target.result;};reader.onerror=()=>reject(new Error('Lỗi đọc ảnh.'));reader.readAsDataURL(file);
+  });
+}
+let pendingPhotoTargetType='import';
+function openAiCameraModal(){
+  pendingPhotoTargetType=(ACTIVE_CHAT_THREAD==='export')?'export':'import';
+  showModal(`<div class="p-4">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div><h3 class="text-base font-extrabold text-slate-900">📷 Thêm ảnh xe</h3><div class="text-xs text-slate-500">Ảnh chỉ lưu trên thiết bị, không gửi lên AI hoặc Firebase.</div></div>
+      <button type="button" class="btn btn-sm" onclick="closeModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <button type="button" class="btn btn-primary py-3" onclick="chooseLocalImage('camera')">📷 Chụp từ máy ảnh</button>
+      <button type="button" class="btn py-3" onclick="chooseLocalImage('gallery')">🖼️ Chọn ảnh từ máy</button>
+    </div>
+  </div>`);
+}
+function chooseLocalImage(source){
+  const input=source==='camera'?$('#aiCameraInput'):$('#aiGalleryInput');
+  closeModal();
+  if(input)input.click();
+}
+async function handleLocalImageSelected(file){
+  if(!file)return;
+  try{
+    if(!file.type.startsWith('image/'))throw new Error('Vui lòng chọn tệp hình ảnh.');
+    const photo=await compressImageForLocal(file);
+    const photoId='photo_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+    const now=new Date();
+    const type=pendingPhotoTargetType;
+    await putLocalPhoto(photoId,{...photo,createdAt:Date.now(),name:`BX34_ANH_XE_${todayISO()}.jpg`});
+    S.pendingQueue=Array.isArray(S.pendingQueue)?S.pendingQueue:[];
+    S.pendingQueue.unshift({id:'pq_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),type,code:'',note:'',time:`${p2(now.getHours())}:${p2(now.getMinutes())}`,photoId,photoOnly:true});
+    save();
+    switchChatThread(type);
+    toast('Đã lưu ảnh vào danh sách chờ '+(type==='export'?'XUẤT':'NHẬP')+' trên thiết bị.');
+  }catch(e){console.error(e);toast('Không thể lưu ảnh: '+(e.message||'Bộ nhớ thiết bị có thể đã đầy.'));}
+}
+$('#aiCameraInput').onchange=e=>{const f=e.target.files[0];e.target.value='';handleLocalImageSelected(f);};
+$('#aiGalleryInput').onchange=e=>{const f=e.target.files[0];e.target.value='';handleLocalImageSelected(f);};
+async function downloadPendingPhoto(photoId){
+  const photo=LOCAL_PHOTOS_CACHE[photoId]|| (await getLocalPhotos())[photoId];
+  if(!photo?.dataUrl){toast('Không tìm thấy ảnh trên thiết bị.');return;}
+  const r=await fetch(photo.dataUrl);const blob=await r.blob();
+  await saveOrShareBlob(blob,photo.name||`BX34_${todayISO()}.jpg`);
+}
+async function viewPendingPhoto(photoId){
+  const photo=LOCAL_PHOTOS_CACHE[photoId]||(await getLocalPhotos())[photoId];
+  if(!photo?.dataUrl){toast('Ảnh không còn trong bộ nhớ thiết bị.');return;}
+  showModal(`<div class="p-3"><div class="flex items-center justify-between mb-2"><b>Ảnh lưu tạm</b><button class="btn btn-sm" onclick="closeModal()">Đóng</button></div><img src="${photo.dataUrl}" class="w-full max-h-[75dvh] object-contain rounded-lg bg-slate-900"><button class="btn btn-primary w-full mt-3" onclick="downloadPendingPhoto('${esc(photoId)}')">⬇️ Lưu bản sao vào điện thoại</button></div>`);
+}
+
+/* ================== ĐIỀU HƯỚNG & GIAO DIỆN HỘI THOẠI ZALO ================== */
 let TAB='hist';
-function toggleMainMenu(force){const m=$('#mainMenu');if(!m)return;m.classList.toggle('hidden',force===undefined?!m.classList.contains('hidden'):!force);}
-document.addEventListener('click',e=>{if(!e.target.closest('#mainMenu')&&!e.target.closest('#menuToggle'))toggleMainMenu(false);});
+let ACTIVE_CHAT_THREAD='search';
+
 function setTab(t){
   if(!['dash','hist','report','settings'].includes(t)) t='dash';
   TAB=t;
   ['dash','hist','report','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
-  document.querySelectorAll('.nav-pill[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   refresh();
 }
 function refresh(){
+  updateChatThreadBadges();
+  if(ACTIVE_CHAT_THREAD==='import'||ACTIVE_CHAT_THREAD==='export')renderPendingThreadBox();
   if(TAB==='dash')renderDash();
   else if(TAB==='hist')renderHist();
   else if(TAB==='report')renderReport();
   else if(TAB==='settings')renderSettings();
 }
 
-/* ================== MODAL & PANEL THAO TÁC ERP ================== */
+function backToThreadList(){
+  const ws=$('#chatWorkspace');
+  if(ws){ws.classList.remove('mode-thread');ws.classList.add('mode-list');}
+  $('#chatHeaderTitle').textContent='Hệ thống quản lý bãi xe 34';
+  $('#chatHeaderSub').textContent=`Đang tồn bãi: ${active().length} xe · Chọn mục để thao tác`;
+  document.querySelectorAll('.chat-thread').forEach(b=>b.classList.remove('active'));
+  updateChatThreadBadges();
+}
+
+const CHAT_META={
+  import:['Nhập','Nhập biển số hoặc 6 số VIN (hoặc bấm biểu tượng Máy ảnh để lưu ảnh tạm).','Gõ biển số / 6 số VIN để treo chờ nhập…'],
+  export:['Xuất','Nhập biển số / 5 số cuối hoặc quét Camera để treo chờ xuất bãi.','Gõ biển số / 5 số cuối để treo chờ xuất…'],
+  search:['Tìm','Tra cứu nhanh biển số, 6 số VIN, dòng xe, lịch sử ra vào.','Tìm biển số, 5 số cuối hoặc 6 số VIN…'],
+  diagram:['Sơ đồ','Sơ đồ 5 dãy bãi xe — chạm xe chưa xếp vị trí rồi chạm ô trống.','Tìm vị trí xe trên sơ đồ…'],
+  report:['Báo cáo','Báo cáo tổng quan tồn bãi, tuổi tồn và xuất ảnh PNG.',''],
+  settings:['Cài đặt','Camera lưu ảnh cục bộ, Firebase, nhập xuất Excel & JSON.','']
+};
+
+function updateChatThreadBadges(){
+  const list=Array.isArray(S?.pendingQueue)?S.pendingQueue:[];
+  const impList=list.filter(x=>x.type==='import');
+  const expList=list.filter(x=>x.type==='export');
+
+  const bImp=$('#badge-import');
+  if(bImp){bImp.textContent=impList.length;bImp.classList.toggle('hidden',impList.length===0);}
+  const pImp=$('#preview-import');
+  if(pImp)pImp.textContent=impList.length?`Đang treo ${impList.length} xe: ${impList.slice(0,3).map(x=>x.code).join(', ')}`:'Treo chờ nhập xe & ảnh đính kèm';
+
+  const bExp=$('#badge-export');
+  if(bExp){bExp.textContent=expList.length;bExp.classList.toggle('hidden',expList.length===0);}
+  const pExp=$('#preview-export');
+  if(pExp)pExp.textContent=expList.length?`Đang treo ${expList.length} xe: ${expList.slice(0,3).map(x=>x.code).join(', ')}`:'Treo chờ xuất xe & xác nhận giao';
+
+  const stIn=$('#stat-total-in');
+  if(stIn)stIn.textContent=`${active().length} tồn`;
+}
+
+function switchChatThread(k){
+  if(!CHAT_META[k])k='search';
+  ACTIVE_CHAT_THREAD=k;
+  const ws=$('#chatWorkspace');
+  if(ws){ws.classList.remove('mode-list');ws.classList.add('mode-thread');}
+
+  document.querySelectorAll('.chat-thread').forEach(b=>b.classList.toggle('active',b.dataset.thread===k));
+  $('#chatHeaderTitle').textContent=CHAT_META[k][0];
+  $('#chatHeaderSub').textContent='Hệ thống quản lý bãi xe 34';
+
+  const inp=$('#chatInput');
+  const comp=$('#chatComposer');
+  if(inp){
+    inp.placeholder=CHAT_META[k][2];
+    inp.disabled=(k==='report'||k==='settings');
+    inp.value='';
+  }
+  if(comp){
+    comp.style.display=(k==='report'||k==='settings')?'none':'flex';
+  }
+  closeActionPanel();
+  updateChatThreadBadges();
+
+  const box=$('#chatWelcome');
+  if(box){
+    if(k==='import'||k==='export'){
+      renderPendingThreadBox();
+    }else if(k==='search'){
+      box.innerHTML=`
+        <div class="zalo-msg-row">
+          <div class="zalo-msg-avatar">34</div>
+          <div class="zalo-bubble">            <b>Tra cứu & Danh sách xe</b><br>
+            Gõ biển số, 5 số cuối hoặc 6 số VIN vào khung chat bên dưới, hoặc bấm biểu tượng <b>Máy ảnh</b> để chụp ảnh xe để lưu tạm.
+            <div class="zalo-bubble-time">Hệ thống quản lý bãi xe 34</div>
+          </div>
+        </div>`;
+    }else{
+      box.innerHTML='';
+    }
+  }
+
+  ['dash','hist','report','settings'].forEach(x=>$('#tab-'+x).classList.add('hidden'));
+  if(k==='diagram')setTab('dash');
+  else if(k==='report')setTab('report');
+  else if(k==='settings')setTab('settings');
+  else if(k==='search')setTab('hist');
+  else TAB='hist';
+
+  const show={diagram:'dash',report:'report',settings:'settings',search:'hist'}[k];
+  if(show)$('#tab-'+show).classList.remove('hidden');
+  $('#chatContent').scrollTop=0;
+}
+
+function addPendingItem(type,rawCode){
+  const parts=String(rawCode||'').trim().split(/\s+/);
+  const code=cleanId(parts[0]||'');
+  const note=parts.slice(1).join(' ').trim();
+  if(code.length<4){
+    toast('Vui lòng nhập ít nhất 4–5 số cuối biển số hoặc 6 số VIN');
+    return false;
+  }
+  S.pendingQueue=Array.isArray(S.pendingQueue)?S.pendingQueue:[];
+  if(S.pendingQueue.some(x=>x.type===type&&x.code===code)){
+    toast(`Mã ${code} đã có trong danh sách chờ`);
+    return false;
+  }
+  const now=new Date();
+  const timeStr=`${p2(now.getHours())}:${p2(now.getMinutes())}`;
+  S.pendingQueue.unshift({
+    id:'pq_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    type,
+    code,
+    note,
+    time:timeStr
+  });
+  save();
+  toast(`⏳ Đã treo ${code} vào danh sách chờ ${type==='import'?'nhập':'xuất'}`);
+  return true;
+}
+
+async function deletePendingItem(id){
+  if(!Array.isArray(S.pendingQueue))return;
+  const item=S.pendingQueue.find(x=>x.id===id);
+  S.pendingQueue=S.pendingQueue.filter(x=>x.id!==id);
+  if(item?.photoId)await deleteLocalPhoto(item.photoId);
+  save();toast('Đã xóa khỏi danh sách chờ');
+}
+
+function proceedPendingItem(id){
+  const item=(S.pendingQueue||[]).find(x=>x.id===id);
+  if(!item)return;
+  if(item.type==='import'){
+    if(item.code)quickImport(item.code);else openNewImportDialog();
+  }else{
+    if(!item.code){openExportDialog();return;}
+    const exact=findVeh(item.code);
+    if(exact&&activeOf(exact.key)){quickExport(exact.key);return;}
+    const suffixHits=active().filter(x=>isPlate(x.key)&&cleanId(x.key).endsWith(item.code));
+    if(suffixHits.length===1){quickExport(suffixHits[0].key);return;}
+    const g=$('#globalSearch');if(g)g.value=item.code;
+    openExportDialog();
+  }
+}
+
+function renderPendingThreadBox(){
+  const box=$('#chatWelcome');
+  if(!box)return;
+  const k=ACTIVE_CHAT_THREAD;
+  if(k!=='import'&&k!=='export')return;
+  const isImp=k==='import';
+  const list=(S.pendingQueue||[]).filter(x=>x.type===k);
+
+  const introBubble=`
+    <div class="zalo-msg-row">
+      <div class="zalo-msg-avatar">34</div>
+      <div class="zalo-bubble">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <b>${isImp?'📥 Nghiệp vụ Nhập xe':'📤 Nghiệp vụ Xuất xe'}</b>
+          <div class="flex gap-1.5">
+            <button type="button" class="btn btn-sm btn-primary" onclick="openAiCameraModal()">📷 Chụp ảnh</button>
+            <button type="button" class="btn btn-sm" onclick="closeActionPanel();${isImp?'openNewImportDialog()':'openExportDialog()'}">${isImp?'＋ Form nhập':'📋 DS tồn bãi'}</button>
+          </div>
+        </div>
+        <div class="text-xs text-slate-600 mt-1">${CHAT_META[k][1]}</div>
+      </div>
+    </div>`;
+
+  const bubblesHtml=list.map(item=>{
+    let matchInfo=item.code?`<span style="color:#475569">${esc(idTypeLabel(item.code))}</span>`:'<span style="color:#64748B">Chưa nhập mã xe · ảnh chờ đối chiếu</span>';
+    if(!isImp&&item.code){
+      const exact=findVeh(item.code);
+      const act=(exact&&activeOf(exact.key))||active().find(x=>isPlate(x.key)&&cleanId(x.key).endsWith(item.code));
+      if(act){
+        const vv=veh(act.key);
+        matchInfo=`<span style="color:#0068FF;font-weight:700">Khớp xe tồn: ${esc(act.key)} · ${esc(vv.model||'—')} · ${esc(posLabel(act.pos))}</span>`;
+      }else{
+        matchInfo=`<span style="color:#B45309">Chưa khớp xe tồn bãi</span>`;
+      }
+    }
+    return `
+      <div class="zalo-msg-row me">
+        <div class="zalo-bubble" style="min-width:240px">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-extrabold text-base text-slate-900">${esc(item.code||'ẢNH CHỜ XÁC NHẬN')}</span>
+            <span class="badge ${isImp?'bg-blue-100 text-blue-800':'bg-orange-100 text-orange-800'}">Chờ ${isImp?'nhập':'xuất'}</span>
+          </div>
+          <div class="text-xs mt-1">${matchInfo}</div>
+          ${item.photoId&&LOCAL_PHOTOS_CACHE[item.photoId]?.dataUrl?`<button type="button" class="block mt-2" onclick="viewPendingPhoto('${esc(item.photoId)}')"><img src="${LOCAL_PHOTOS_CACHE[item.photoId].dataUrl}" class="max-h-36 max-w-full rounded-lg object-contain bg-slate-100" alt="Ảnh xe lưu tạm"><span class="text-[11px] text-blue-700 underline">Xem ảnh lớn</span></button>`:''}
+          ${item.note?`<div class="text-xs text-slate-700 mt-1">📝 ${esc(item.note)}</div>`:''}
+          <div class="flex items-center justify-end gap-2 mt-2.5 pt-2 border-t border-blue-200/70">
+            <button type="button" class="btn btn-sm btn-primary" onclick="proceedPendingItem('${esc(item.id)}')">${isImp?'✓ Mở xác nhận nhập':'✓ Mở xác nhận xuất'}</button>
+            ${item.photoId?`<button type="button" class="btn btn-sm" onclick="downloadPendingPhoto('${esc(item.photoId)}')">⬇️ Ảnh</button>`:''}
+            <button type="button" class="btn btn-sm btn-red" onclick="deletePendingItem('${esc(item.id)}')">Xóa</button>
+          </div>
+          <div class="zalo-bubble-time">${esc(item.time||'')} · Đã lưu tạm</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  box.innerHTML=introBubble+bubblesHtml;
+}
+
+function submitChatComposer(e){
+  e.preventDefault();
+  const inp=$('#chatInput');
+  const q=inp.value.trim();
+  if(!q)return;
+  if(ACTIVE_CHAT_THREAD==='import'||ACTIVE_CHAT_THREAD==='export'){
+    if(addPendingItem(ACTIVE_CHAT_THREAD,q))inp.value='';
+    return;
+  }
+  const g=$('#globalSearch');
+  if(g){g.value=q;g.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(ACTIVE_CHAT_THREAD==='search'){
+    const hits=globalMatches(q),box=$('#chatWelcome');
+    if(!hits.length){
+      box.innerHTML=`<div class="zalo-msg-row me"><div class="zalo-bubble">${esc(q)}</div></div>
+        <div class="zalo-msg-row"><div class="zalo-msg-avatar">34</div><div class="zalo-bubble">Không tìm thấy xe phù hợp với “<b>${esc(q)}</b>”.</div></div>`;
+      return;
+    }
+    box.innerHTML=`<div class="zalo-msg-row me"><div class="zalo-bubble">${esc(q)}</div></div>
+      <div class="zalo-msg-row"><div class="zalo-msg-avatar">34</div><div class="zalo-bubble" style="width:100%">
+        <b>Tìm thấy ${hits.length} xe:</b>
+        <div style="margin-top:8px;display:grid;gap:6px">${hits.map(v=>{const a=activeOf(v.key);return `<button type="button" class="btn w-full justify-between" onclick="chooseGlobalResult('${esc(v.key)}')"><span><b>${esc(v.key)}</b> <small class="text-slate-500">· ${esc(v.model||'—')}</small></span><span>${a?'🟠 Trong bãi':'🟢 Đã xuất'}</span></button>`;}).join('')}</div>
+      </div></div>`;
+  }else if(ACTIVE_CHAT_THREAD==='diagram'){
+    setTab('dash');
+  }
+}
+
+/* ================== MODAL & FORM NGHIỆP VỤ ================== */
 let modalDecisionResolve=null;
 function showModal(h){$('#modalBody').innerHTML=h;$('#modal').classList.remove('hidden');$('#modal').classList.add('flex');}
 function closeModal(){
@@ -913,7 +1173,7 @@ function askConfirm(title,message,confirmLabel='Xác nhận',danger=false){
   return new Promise(resolve=>{
     modalDecisionResolve=resolve;
     showModal(`<div class="p-4 sm:p-5 max-w-lg mx-auto">
-      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-lg font-extrabold text-slate-900">${esc(title)}</div><div class="text-sm text-slate-600 mt-2 whitespace-pre-line leading-6">${esc(message)}</div></div><button class="btn min-w-11 min-h-11" onclick="resolveModalConfirm(false)" aria-label="Đóng">✕</button></div>
+      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-lg font-extrabold text-slate-900">${esc(title)}</div><div class="text-sm text-slate-600 mt-2 whitespace-pre-line leading-6">${esc(message)}</div></div><button class="btn min-w-11 min-h-11" onclick="resolveModalConfirm(false)">✕</button></div>
       <div class="flex gap-2 mt-5"><button class="btn flex-1 min-h-11" onclick="resolveModalConfirm(false)">Hủy</button><button class="btn ${danger?'btn-red':'btn-primary'} flex-1 min-h-11" onclick="resolveModalConfirm(true)">${esc(confirmLabel)}</button></div>
     </div>`);
   });
@@ -922,11 +1182,11 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 const FORMS={};let uidc=0,pendingPos='';
-const carSvg=`<div class="w-16 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-3xl flex-none">🚙</div>`;
+const carSvg=`<div class="w-16 h-12 rounded-lg bg-blue-50 flex items-center justify-center text-3xl flex-none">🚙</div>`;
 function showActionPanel(html){
   const panel=$('#actionPanel');
   panel.classList.remove('hidden');
-  panel.innerHTML=`<div class="flex justify-between items-center mb-2 pb-1.5 border-b border-blue-200"><b class="text-sm text-navy">📋 THAO TÁC NGHIỆP VỤ BÃI XE</b><button type="button" class="btn btn-sm" onclick="closeActionPanel()">✕ Đóng</button></div><div>${html}</div>`;
+  panel.innerHTML=`<div class="flex justify-between items-center mb-2 pb-1.5 border-b border-blue-200"><b class="text-sm text-navy">📋 XÁC NHẬN NGHIỆP VỤ</b><button type="button" class="btn btn-sm" onclick="closeActionPanel()">✕ Đóng</button></div><div>${html}</div>`;
   panel.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function closeActionPanel(){
@@ -938,16 +1198,15 @@ function closeActionPanel(){
 function vehCard(v){
   const vs=visitsOf(v.key),last=vs[vs.length-1],a=activeOf(v.key);
   const firstIn=cycleStartDateOf(v.key,v);
-  const cycleIn=cycleStartDateOf(v.key,a);
   const lastStr=last?`${fmt(last.inDate)} – ${last.done?fmt(last.outDate):'nay'}`:'—';
   const row=(l,x)=>`<div><span class="text-slate-500">${l}:</span> <b>${x}</b></div>`;
   return `<div class="bg-white rounded-xl border border-slate-200 p-3 flex gap-3 mt-2">${carSvg}
    <div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm flex-1 min-w-0">
     ${row(v.plate?'Biển số':'Số khung (VIN)',esc(v.key))}${row('Lần lưu bãi gần nhất',lastStr)}
     ${row('Mẫu xe',esc(v.model||'—'))}${row('Tổng số lần',vs.length+' lần')}
-    ${row('Màu sắc',esc(v.color||'—'))}${row('Trạng thái hiện tại',a?`<span class="text-orange-600">Đang trong bãi</span>`:'Đã xuất')}
+    ${row('Màu sắc',esc(v.color||'—'))}${row('Trạng thái hiện tại',a?`<span class="text-vf">Đang trong bãi</span>`:'Đã xuất')}
     ${a?row('Vị trí / Tình trạng',esc(posLabel(a.pos))+' · '+esc(statIn(a))):''}
-    ${a?row('Ngày bắt đầu chu kỳ / Tuổi tồn',fmt(firstIn)+' ('+(age(a)===null?'>31 ngày - thiếu ngày':age(a)+' ngày')+')'):''}
+    ${a?row('Chu kỳ / Tuổi tồn',fmt(firstIn)+' ('+(age(a)===null?'>31 ngày':age(a)+' ngày')+')'):''}
    </div></div>`;
 }
 function findVeh(id){
@@ -976,7 +1235,7 @@ function addSt(uid,kind){
 }
 const lab=(t)=>`<label class="text-sm font-medium block mb-1">${t}</label>`;
 
-/* ================== TÌM KIẾM TỔNG HỢP TRANG CHỦ ================== */
+/* ================== TÌM KIẾM TỔNG HỢP ================== */
 function globalMatches(q){
   const k=cleanId(q);if(k.length<2)return [];
   const t=norm(q);
@@ -992,15 +1251,15 @@ function globalMatches(q){
 }
 function clearGlobalSearch(){
   const i=$('#globalSearch'),b=$('#globalSuggest');
-  i.value='';HF.q='';b.classList.add('hidden');b.innerHTML='';if(TAB==='hist')updateHistTable();i.focus();
+  if(i)i.value='';HF.q='';if(b){b.classList.add('hidden');b.innerHTML='';}if(TAB==='hist')updateHistTable();
 }
 function chooseGlobalResult(key){
-  const box=$('#globalSuggest');box.classList.add('hidden');
+  const box=$('#globalSuggest');if(box)box.classList.add('hidden');
   const v=findVeh(key);if(!v)return;
   const a=activeOf(v.key);
   showModal(`<div class="p-4 sm:p-5">
     <div class="flex justify-between items-center mb-2">
-      <div class="flex items-center gap-2"><b class="text-xl text-navy">${esc(v.key)}</b>${a?'<span class="badge bg-orange-100 text-orange-700">Đang trong bãi</span>':'<span class="badge bg-green-100 text-green-700">Đã xuất</span>'}</div>
+      <div class="flex items-center gap-2"><b class="text-xl text-navy">${esc(v.key)}</b>${a?'<span class="badge bg-blue-100 text-blue-800">Đang trong bãi</span>':'<span class="badge bg-green-100 text-green-700">Đã xuất</span>'}</div>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
     ${vehCard(v)}
@@ -1016,44 +1275,10 @@ function bindGlobalSearch(){
   if(!input||!box)return;
   input.addEventListener('input',()=>{
     HF.q=input.value; if(TAB==='hist')updateHistTable();
-    const q=input.value.trim();
-    if(q.length<2){box.classList.add('hidden');box.innerHTML='';return;}
-    const hits=globalMatches(q);
-    const cleanQ=cleanId(q);
-    let html=hits.map(v=>{
-      const a=activeOf(v.key);
-      const z=a||visitsOf(v.key).slice(-1)[0]||{};
-      return `<button type="button" class="w-full text-left px-3.5 py-2.5 border-b border-slate-100 hover:bg-blue-50 flex items-center justify-between gap-2" onclick="chooseGlobalResult('${esc(v.key)}')">
-        <div class="min-w-0">
-          <div class="font-bold text-slate-900"><span class="${a?'plate-in-yard':''}">${esc(v.key)}</span> <span class="font-normal text-xs text-slate-500">· ${esc(v.model||'Chưa rõ dòng xe')} ${v.color?'('+esc(v.color)+')':''}</span></div>
-          <div class="text-xs text-slate-500 truncate">${a?esc(posLabel(a.pos))+' · '+esc(statIn(a)):esc(z.statusOut||'Đã xuất')} · ${esc(a?(z.party||'—'):(z.receiver||z.party||'—'))}</div>
-        </div>
-        <span class="badge ${a?'bg-orange-100 text-orange-700':'bg-green-100 text-green-700'}">${a?'Trong bãi':'Đã xuất'}</span>
-      </button>`;
-    }).join('');
-    if(cleanQ.length>=3 && !hits.some(v=>v.key===cleanQ)){
-      html+=`<button type="button" class="w-full text-left px-3.5 py-3 bg-blue-50/70 hover:bg-blue-100 text-vf font-bold text-sm flex items-center justify-between" onclick="$('#globalSuggest').classList.add('hidden');quickImport('${esc(cleanQ)}')">
-        <span>➕ Nhập xe "${esc(cleanQ)}" (${esc(idTypeLabel(cleanQ))}) vào bãi</span><span>→</span>
-      </button>`;
-    }
-    if(!html) html=`<div class="px-3.5 py-3 text-sm text-slate-500">Không tìm thấy kết quả phù hợp "${esc(q)}"</div>`;
-    box.innerHTML=html;
-    box.classList.remove('hidden');
-  });
-  input.addEventListener('keydown',e=>{
-    if(e.key==='Enter'){
-      const h=globalMatches(input.value);
-      if(h[0]) chooseGlobalResult(h[0].key);
-      else if(cleanId(input.value).length>=3){box.classList.add('hidden');quickImport(cleanId(input.value));}
-    }
-    if(e.key==='Escape') box.classList.add('hidden');
-  });
-  document.addEventListener('click',e=>{
-    if(!e.target.closest('#globalSearch')&&!e.target.closest('#globalSuggest')) box.classList.add('hidden');
   });
 }
 
-/* ================== NHẬP / XUẤT XE ERP (TẤT CẢ KHÔNG BẮT BUỘC) ================== */
+/* ================== NHẬP / XUẤT XE ERP ================== */
 const LAST_LS='erp_bai_xe_34_last_v1';
 const lastPrefs=()=>{try{return JSON.parse(localStorage.getItem(LAST_LS))||{};}catch(e){return {};}};
 const savePrefs=o=>{try{localStorage.setItem(LAST_LS,JSON.stringify(Object.assign(lastPrefs(),o)));}catch(e){}};
@@ -1074,7 +1299,7 @@ function pickQ(uid,field,btn){
   if(field==='party'){const i=document.getElementById(uid+'_party');if(i)i.value=FORMS[uid][field];}
 }
 function openNewImportDialog(){
-  const q=cleanId($('#globalSearch').value);
+  const q=cleanId($('#globalSearch')?.value||'');
   if(q.length>=3){
     const v=findVeh(q);
     if(v&&activeOf(v.key)){toast(`Xe ${v.key} đang trong bãi!`);chooseGlobalResult(v.key);return;}
@@ -1083,11 +1308,10 @@ function openNewImportDialog(){
   quickImport('');
 }
 function openExportDialog(){
-  const q=cleanId($('#globalSearch').value);
+  const q=cleanId($('#globalSearch')?.value||'');
   if(q.length>=3){
     const v=findVeh(q);
     if(v&&activeOf(v.key)){quickExport(v.key);return;}
-    // Cho phép xuất bằng 5 số cuối biển số, không bắt buộc nhập tiền tố tỉnh/thành.
     const suffixHits=active().filter(x=>isPlate(x.key)&&cleanId(x.key).endsWith(q));
     if(suffixHits.length===1){quickExport(suffixHits[0].key);return;}
   }
@@ -1120,12 +1344,16 @@ function quickImport(id){
   const clean=cleanId(id);
   const v=clean?findVeh(clean):null;
   if(v&&activeOf(v.key)){startImport(v.key);return;}
+  const ai=window._aiPrefill||{};
+  window._aiPrefill=null;
+
   const uid='f'+(++uidc),isNew=!v,lp=lastPrefs();
   const stIn=S.settings.statusIn,mods=S.settings.models;
   const selSt=stIn.includes(lp.statusIn)?lp.statusIn:'';
-  const selMd=mods.includes(lp.model)?lp.model:'';
+  const selMd=(ai.model&&mods.includes(ai.model))?ai.model:(mods.includes(lp.model)?lp.model:'');
+  const selColor=ai.color||'';
   const parties=recentParties(),selParty=lp.party||'';
-  FORMS[uid]={kind:'qin',key:v?v.key:clean,isNew,statusIn:selSt,model:selMd,party:selParty};
+  FORMS[uid]={kind:'qin',key:v?v.key:clean,isNew,statusIn:selSt,model:selMd,color:selColor,party:selParty};
   const vs=v?visitsOf(v.key).length:0;
   const suffixMatches=(!v && isShortPlate(clean))?findPartialSuffixVehs(clean):[];
   const suffixAlert=suffixMatches.length?`<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
@@ -1137,17 +1365,29 @@ function quickImport(id){
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="text-lg font-extrabold text-navy">${v?esc(v.key):(clean?esc(clean):'Nhập nhanh xe mới')}</span>
-        <span class="badge ${isNew?'bg-amber-100 text-amber-800':'bg-green-100 text-green-700'}">${isNew?(clean?idTypeLabel(clean):'Không bắt buộc'):'Xe cũ · lần '+(vs+1)}</span>
+        <span class="badge ${isNew?'bg-blue-100 text-blue-800':'bg-green-100 text-green-700'}">${isNew?(clean?idTypeLabel(clean):'Không bắt buộc'):'Xe cũ · lần '+(vs+1)}</span>
       </div>
-      <div class="text-xs text-slate-500">Ngày nhập: ${fmt(todayISO())} · Tất cả đều không bắt buộc</div>
+      <div class="text-xs text-slate-500">Ngày nhập: ${fmt(todayISO())}</div>
     </div>
     ${suffixAlert}
-    ${!v?`<div><div class="text-xs font-semibold text-slate-500 mb-1">Biển số (VD: 50H12345 hoặc nhập trước 12345) / 6 số VIN — có thể để trống</div><input id="${uid}_key" class="inp font-bold" value="${esc(clean)}" placeholder="VD: 12345 hoặc 50H12345 hoặc 716717" autocapitalize="characters"></div>`:''}
-    ${isNew?`<div><div class="text-xs font-semibold text-slate-500 mb-1">Dòng xe (không bắt buộc)</div>${qchips(uid,'model',mods,selMd)}</div>`:''}
-    <div><div class="text-xs font-semibold text-slate-500 mb-1">Tình trạng vào (không bắt buộc)</div>${qchips(uid,'statusIn',stIn,selSt)}</div>
-    <div><div class="text-xs font-semibold text-slate-500 mb-1">Tên/Bộ phận người gửi (không bắt buộc)</div>${parties.length?qchips(uid,'party',parties,selParty)+'<div class="h-2"></div>':''}<input id="${uid}_party" class="inp" placeholder="VD: Thông/Kho (có thể bỏ trống)" value="${esc(selParty)}"></div>
-    <div id="${uid}_act" class="flex flex-wrap gap-2"><button class="qchip go" onclick="confirmQuickIn('${uid}')">✓ Xác nhận nhập xe</button><button class="qchip" onclick="startImport(cleanId((document.getElementById('${uid}_key')||{value:'${esc(v?v.key:clean)}'}).value))">Nhập chi tiết (chọn ngày/vị trí)…</button><button class="qchip" onclick="closeActionPanel()">✕ Hủy</button></div>
+    ${!v?`<div><div class="text-xs font-semibold text-slate-500 mb-1">Biển số (VD: 50H12345 hoặc 12345) / 6 số VIN</div><input id="${uid}_key" class="inp font-bold" value="${esc(clean)}" placeholder="VD: 12345 hoặc 50H12345 hoặc 716717" autocapitalize="characters"></div>`:''}
+    ${isNew?`<div><div class="text-xs font-semibold text-slate-500 mb-1">Dòng xe</div>${qchips(uid,'model',mods,selMd)}</div>
+    <div><div class="text-xs font-semibold text-slate-500 mb-1">Màu xe</div><input id="${uid}_color" class="inp" list="colorList" placeholder="VD: Trắng, Đen, Xanh..." value="${esc(selColor)}"></div>`:''}
+    <div><div class="text-xs font-semibold text-slate-500 mb-1">Tình trạng vào</div>${qchips(uid,'statusIn',stIn,selSt)}</div>
+    <div><div class="text-xs font-semibold text-slate-500 mb-1">Tên/Bộ phận người gửi</div>${parties.length?qchips(uid,'party',parties,selParty)+'<div class="h-2"></div>':''}<input id="${uid}_party" class="inp" placeholder="VD: Thông/Kho" value="${esc(selParty)}"></div>
+    <div id="${uid}_act" class="flex flex-wrap gap-2"><button class="qchip go" onclick="confirmQuickIn('${uid}')">✓ Xác nhận nhập xe</button><button class="qchip" onclick="startImport(cleanId((document.getElementById('${uid}_key')||{value:'${esc(v?v.key:clean)}'}).value))">Nhập chi tiết…</button><button class="qchip" onclick="closeActionPanel()">✕ Hủy</button></div>
   </div>`);
+}
+function removePendingByKey(type,key){
+  if(!Array.isArray(S.pendingQueue))return;
+  const k=cleanId(key);
+  if(!k)return;
+  S.pendingQueue=S.pendingQueue.filter(item=>{
+    if(item.type!==type)return true;
+    if(item.code===k)return false;
+    if(isShortPlate(item.code)&&k.endsWith(item.code))return false;
+    return true;
+  });
 }
 function confirmQuickIn(uid){
   const f=FORMS[uid];
@@ -1155,19 +1395,21 @@ function confirmQuickIn(uid){
   const rawKey=keyInput?cleanId(keyInput.value):f.key;
   const finalKey=rawKey||nextTempKey();
   const party=(document.getElementById(uid+'_party')||{value:''}).value.trim();
+  const color=(document.getElementById(uid+'_color')||{value:f.color||''}).value.trim();
   const st=f.statusIn||'';
   let v=findVeh(finalKey);
   if(v&&activeOf(v.key)){toast(`Xe ${v.key} đang trong bãi!`);return;}
   if(!v){
-    S.vehicles[finalKey]={key:finalKey,plate:isPlate(finalKey)?finalKey:'',vin:isPlate(finalKey)?'':(rawKey?finalKey:''),model:f.model||'',color:''};
+    S.vehicles[finalKey]={key:finalKey,plate:isPlate(finalKey)?finalKey:'',vin:isPlate(finalKey)?'':(rawKey?finalKey:''),model:f.model||'',color};
     v=S.vehicles[finalKey];
   }
   const date=todayISO();
   S.visits.push({id:nextId(),key:v.key,inDate:date,pos:'',party,statusIn:st,noteIn:'',done:false,outDate:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
   savePrefs({party,statusIn:st,model:f.model||lastPrefs().model});
+  removePendingByKey('import',v.key);
   save();
   closeActionPanel();
-  toast(`✅ Đã nhập ${v.key}${st?' ('+st+')':''} — lần ${visitsOf(v.key).length}`);
+  toast(`✅ Đã nhập ${v.key}${st?' ('+st+')':''}`);
 }
 
 function startImport(id){
@@ -1177,23 +1419,18 @@ function startImport(id){
   const uid='f'+(++uidc),isNew=!v;
   FORMS[uid]={kind:'in',id:clean,key:v?v.key:clean,isNew};
   const pp=pendingPos;pendingPos='';
-  const head=clean
-    ?(isNew
-      ?`<div class="font-semibold">🔎 Hồ sơ mới: <b>${esc(clean)}</b> <span class="badge bg-amber-100 text-amber-800">${esc(idTypeLabel(clean))}</span> <span class="text-xs font-normal text-slate-500">· Tất cả đều không bắt buộc</span></div>`
-      :`<div class="font-semibold">🔎 Đã tìm thấy xe <b>${esc(v.key)}</b> trong hệ thống.</div>${vehCard(v)}`)
-    :`<div class="font-semibold text-navy">➕ Nhập xe vào bãi <span class="text-xs font-normal text-slate-500">· Tất cả nội dung đều không bắt buộc</span></div>`;
-  const newFields=isNew?`<div>${lab('Dòng xe')}<select id="${uid}_model" class="inp"><option value="">— Không chọn / Để trống —</option>${S.settings.models.map(m=>`<option>${esc(m)}</option>`).join('')}</select></div>
-    <div>${lab('Màu sắc')}<input id="${uid}_color" class="inp" list="colorList" placeholder="VD: Trắng (không bắt buộc)"></div>`:'';
-  showActionPanel(`${head}
+  const newFields=isNew?`<div>${lab('Dòng xe')}<select id="${uid}_model" class="inp"><option value="">— Không chọn —</option>${S.settings.models.map(m=>`<option>${esc(m)}</option>`).join('')}</select></div>
+    <div>${lab('Màu sắc')}<input id="${uid}_color" class="inp" list="colorList" placeholder="VD: Trắng"></div>`:'';
+  showActionPanel(`<div class="font-semibold text-navy">➕ Nhập xe vào bãi</div>
   <div class="mt-3 rounded-xl overflow-hidden border border-blue-100" id="${uid}_wrap">
    <div class="bg-white p-3 grid sm:grid-cols-2 gap-3">
-    <div class="sm:col-span-2">${lab('Biển số (VD: 50H12345 hoặc nhập trước 12345) / 6 số VIN — để trống sẽ tạo mã tạm')}<input id="${uid}_key" class="inp" value="${esc(clean||'')}" placeholder="VD: 12345 hoặc 50H12345 hoặc 716717" autocapitalize="characters"></div>
+    <div class="sm:col-span-2">${lab('Biển số / 6 số VIN')}<input id="${uid}_key" class="inp" value="${esc(clean||'')}" placeholder="VD: 12345 hoặc 50H12345 hoặc 716717" autocapitalize="characters"></div>
     ${newFields}
-    <div>${lab('Ngày nhập (để trống = 0 / thiếu ngày)')}<input type="date" id="${uid}_date" class="inp" value="${todayISO()}"></div>
+    <div>${lab('Ngày nhập')}<input type="date" id="${uid}_date" class="inp" value="${todayISO()}"></div>
     <div>${lab('Vị trí bãi')}<select id="${uid}_pos" class="inp">${posOptions(pp)}</select></div>
-    <div>${lab('Tên/Bộ phận người gửi')}<input id="${uid}_party" class="inp" placeholder="VD: Thông/Kho"></div>
+    <div>${lab('Người gửi')}<input id="${uid}_party" class="inp" placeholder="VD: Thông/Kho"></div>
     <div>${lab('Tình trạng vào')}${statusSelect(uid,'statusIn')}</div>
-    <div class="sm:col-span-2">${lab('Ghi chú')}<textarea id="${uid}_note" rows="2" class="inp" placeholder="VD: Chờ sửa chữa, kiểm tra..."></textarea></div>
+    <div class="sm:col-span-2">${lab('Ghi chú')}<textarea id="${uid}_note" rows="2" class="inp"></textarea></div>
     <div class="sm:col-span-2 flex gap-2 justify-center" id="${uid}_act">
       <button class="btn btn-primary" onclick="confirmIn('${uid}')">✓ Xác nhận nhập xe</button>
       <button class="btn" onclick="closeActionPanel()">✕ Hủy</button>
@@ -1207,7 +1444,7 @@ function confirmIn(uid){
   f.key=finalKey;
   const date=g('date').value||null,pos=g('pos').value,party=g('party').value.trim(),st=g('status').value,note=g('note').value.trim();
   if(activeOf(f.key)){toast('Xe này đang trong bãi!');return;}
-  if(pos&&active().some(v=>v.pos===pos)){toast('Vị trí này đã có xe, vui lòng chọn vị trí khác');return;}
+  if(pos&&active().some(v=>v.pos===pos)){toast('Vị trí này đã có xe');return;}
   let v=findVeh(f.key);
   if(!v){
     const id=f.key;
@@ -1215,9 +1452,10 @@ function confirmIn(uid){
     v=S.vehicles[id];
   }
   S.visits.push({id:nextId(),key:v.key,inDate:date,pos,party,statusIn:st,noteIn:note,done:false,outDate:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
+  removePendingByKey('import',v.key);
   save();
   closeActionPanel();
-  toast(`✅ Nhập xe ${v.key} thành công (lần ${visitsOf(v.key).length})`);
+  toast(`✅ Nhập xe ${v.key} thành công`);
 }
 
 function quickExport(id){
@@ -1225,11 +1463,11 @@ function quickExport(id){
   if(!a){startExport(id);return;}
   const uid='f'+(++uidc);FORMS[uid]={kind:'qout',key:v.key};
   showActionPanel(`<div id="${uid}_wrap" class="space-y-3">
-    <div class="flex items-center justify-between gap-2"><div><span class="text-xl font-extrabold text-navy">${esc(v.key)}</span> <span class="badge bg-orange-100 text-orange-700">Đang trong bãi</span> ${ageBadge(a)}</div><div class="text-xs text-slate-500">Xuất hôm nay ${fmt(todayISO())}</div></div>
+    <div class="flex items-center justify-between gap-2"><div><span class="text-xl font-extrabold text-navy">${esc(v.key)}</span> <span class="badge bg-blue-100 text-blue-800">Đang trong bãi</span> ${ageBadge(a)}</div><div class="text-xs text-slate-500">${fmt(todayISO())}</div></div>
     <div class="text-xs text-slate-600">${esc(v.model||'—')} · ${esc(posLabel(a.pos))} · ${esc(statIn(a))}</div>
-    <div><div class="text-xs font-semibold text-slate-500 mb-1">Chạm tình trạng ra để xuất ngay (hoặc bấm Xuất nhanh không cần chọn):</div><div class="flex flex-wrap gap-2">${S.settings.statusOut.map(s=>`<button type="button" class="qchip go" data-v="${esc(s)}" onclick="confirmQuickOut('${uid}',this.dataset.v)">${esc(s)}</button>`).join('')}</div></div>
+    <div><div class="text-xs font-semibold text-slate-500 mb-1">Chạm tình trạng ra để xuất ngay:</div><div class="flex flex-wrap gap-2">${S.settings.statusOut.map(s=>`<button type="button" class="qchip go" data-v="${esc(s)}" onclick="confirmQuickOut('${uid}',this.dataset.v)">${esc(s)}</button>`).join('')}</div></div>
     <input id="${uid}_recv" class="inp" placeholder="Tên/Bộ phận người nhận (không bắt buộc)">
-    <div id="${uid}_act" class="flex flex-wrap gap-2"><button class="qchip go" onclick="confirmQuickOut('${uid}','')">✓ Xuất nhanh (không cần tình trạng)</button><button class="qchip" onclick="startExport('${esc(v.key)}')">Xuất chi tiết (chọn ngày)…</button><button class="qchip" onclick="closeActionPanel()">✕ Hủy</button></div>
+    <div id="${uid}_act" class="flex flex-wrap gap-2"><button class="qchip go" onclick="confirmQuickOut('${uid}','')">✓ Xuất nhanh</button><button class="qchip" onclick="startExport('${esc(v.key)}')">Xuất chi tiết…</button><button class="qchip" onclick="closeActionPanel()">✕ Hủy</button></div>
   </div>`);
 }
 function confirmQuickOut(uid,st){
@@ -1239,9 +1477,10 @@ function confirmQuickOut(uid,st){
   if(isValidInDate(a.inDate)&&date<a.inDate){toast('Ngày xuất không được trước ngày nhập');return;}
   const recv=(document.getElementById(uid+'_recv')||{value:''}).value.trim();
   Object.assign(a,{done:true,outDate:date,statusOut:st||'',receiver:recv,noteOut:''});
+  removePendingByKey('export',f.key);
   save();
   closeActionPanel();
-  toast(`✅ Đã xuất xe ${f.key}${st?' ('+st+')':''}`);
+  toast(`✅ Đã xuất xe ${f.key}`);
 }
 function startExport(id){
   const v=findVeh(id);
@@ -1249,12 +1488,12 @@ function startExport(id){
   const a=activeOf(v.key);
   if(!a){toast(`Xe ${v.key} hiện không ở trong bãi`);return;}
   const uid='f'+(++uidc);FORMS[uid]={kind:'out',key:v.key};
-  showActionPanel(`<div class="font-semibold">📤 Xuất xe <b>${esc(v.key)}</b> <span class="text-xs font-normal text-slate-500">· Tất cả đều không bắt buộc</span></div>${vehCard(v)}
+  showActionPanel(`<div class="font-semibold">📤 Xuất xe <b>${esc(v.key)}</b></div>${vehCard(v)}
   <div class="mt-3 rounded-xl overflow-hidden border border-blue-100" id="${uid}_wrap">
    <div class="bg-white p-3 grid sm:grid-cols-2 gap-3">
     <div>${lab('Ngày xuất')}<input type="date" id="${uid}_date" class="inp" value="${todayISO()}"></div>
     <div>${lab('Tình trạng ra')}${statusSelect(uid,'statusOut')}</div>
-    <div class="sm:col-span-2">${lab('Tên/Bộ phận người nhận')}<input id="${uid}_party" class="inp" placeholder="VD: Khách hàng / GSM"></div>
+    <div class="sm:col-span-2">${lab('Người nhận')}<input id="${uid}_party" class="inp" placeholder="VD: Khách hàng / GSM"></div>
     <div class="sm:col-span-2">${lab('Ghi chú')}<textarea id="${uid}_note" rows="2" class="inp"></textarea></div>
     <div class="sm:col-span-2 flex gap-2 justify-center" id="${uid}_act">
       <button class="btn btn-primary" onclick="confirmOut('${uid}')">✓ Xác nhận xuất xe</button>
@@ -1267,23 +1506,22 @@ function confirmOut(uid){
   const a=activeOf(f.key);if(!a){toast('Xe không còn trong bãi');return;}
   if(isValidInDate(a.inDate)&&date<a.inDate){toast('Ngày xuất không được trước ngày nhập');return;}
   Object.assign(a,{done:true,outDate:date,statusOut:st,receiver:g('party').value.trim(),noteOut:g('note').value.trim()});
+  removePendingByKey('export',f.key);
   save();
   closeActionPanel();
-  toast(`✅ Đã xuất xe ${f.key} thành công`);
+  toast(`✅ Đã xuất xe ${f.key}`);
 }
 
-/* ================== DASHBOARD & SƠ ĐỒ BÃI ================== */
+/* ================== SƠ ĐỒ BÃI XE ================== */
 let selectedWaitId=null;
 function assignPos(visitId, pos){
   const v=S.visits.find(x=>x.id===visitId && !x.done);
   if(!v)return;
-  if(pos && active().some(x=>x.pos===pos && x.id!==visitId)){
-    toast('Vị trí này đã có xe!');return;
-  }
+  if(pos && active().some(x=>x.pos===pos && x.id!==visitId)){toast('Vị trí này đã có xe!');return;}
   v.pos=pos||'';
   selectedWaitId=null;
   save();
-  toast(pos ? `Đã xếp xe ${v.key} vào ${posLabel(pos)}` : `Đã đưa xe ${v.key} về danh sách chưa có vị trí`);
+  toast(pos ? `Đã xếp xe ${v.key} vào ${posLabel(pos)}` : `Đã đưa xe ${v.key} về danh sách chờ vị trí`);
 }
 
 function renderDash(){
@@ -1294,38 +1532,31 @@ function renderDash(){
   if(selectedWaitId && !waitList.some(v=>v.id===selectedWaitId)) selectedWaitId=null;
   const selObj=selectedWaitId ? waitList.find(v=>v.id===selectedWaitId) : null;
 
-  let h=`<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+  let h=`<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
    ${[
      ['Tổng xe tồn bãi',kpi.total,'text-navy',`Biển: ${kpi.old} · VIN: ${kpi.nw}`],
      ['Vị trí đang có xe',used,'text-vf',`Còn trống ${total-used} / ${total} ô`],
-     ['Xe chưa có vị trí',waitList.length,'text-orange-600','Chờ xếp vào sơ đồ'],
-     ['Xe cũ tồn ≥ 11 ngày',kpi.old11,'text-red-600','Tính từ chu kỳ hiện tại']
-   ].map(x=>`<div class="card p-3.5 sm:p-4"><div class="text-xs text-slate-500 uppercase font-bold">${x[0]}</div><div class="text-3xl font-extrabold ${x[2]} my-0.5">${x[1]}</div><div class="text-[11px] text-slate-400 font-medium">${x[3]}</div></div>`).join('')}
+     ['Chưa có vị trí',waitList.length,'text-orange-600','Chờ xếp vào sơ đồ'],
+     ['Tồn ≥ 11 ngày',kpi.old11,'text-red-600','Chu kỳ hiện tại']
+   ].map(x=>`<div class="card p-3"><div class="text-[11px] text-slate-500 uppercase font-bold">${x[0]}</div><div class="text-2xl font-extrabold ${x[2]} my-0.5">${x[1]}</div><div class="text-[11px] text-slate-400">${x[3]}</div></div>`).join('')}
   </div>
 
-   <div class="card p-3 sm:p-4 mb-4" data-drop="wait" style="background:#fffbeb;border:1.5px dashed #f59e0b">
+   <div class="card p-3 mb-3" data-drop="wait" style="background:#EFF6FF;border:1.5px dashed #0068FF">
      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-       <div class="font-bold text-amber-900 text-sm">📍 Danh sách xe chưa có vị trí (${waitList.length} xe)</div>
-       <div class="text-xs text-amber-800">${selObj ? `Đang chọn <b>${esc(selObj.key)}</b> — chạm vào ô trống bất kỳ bên dưới để xếp vị trí` : 'Chạm xe rồi chạm ô trống (hoặc giữ 0,3s để kéo thả)'}</div>
+       <div class="font-bold text-navy text-sm">📍 Xe chưa có vị trí (${waitList.length} xe)</div>
+       <div class="text-xs text-vf">${selObj ? `Đang chọn <b>${esc(selObj.key)}</b> — chạm ô trống để xếp` : 'Chạm xe rồi chạm ô trống'}</div>
      </div>
      <div class="flex flex-wrap gap-2">
        ${waitList.length ? waitList.map(v=>{
          const vv=veh(v.key);
          const cls=isNewV(vv)?'v-vin':'v-plate';
          const isSel=selectedWaitId===v.id?'selected':'';
-         return `<button type="button" class="wchip ${cls} ${isSel}" data-wait-id="${v.id}" title="${esc(vv.model||'')} · ${esc(statIn(v))}">${esc(v.key)}</button>`;
-       }).join('') : '<span class="text-xs text-slate-500">Không có xe nào đang chờ vị trí.</span>'}
+         return `<button type="button" class="wchip ${cls} ${isSel}" data-wait-id="${v.id}">${esc(v.key)}</button>`;
+       }).join('') : '<span class="text-xs text-slate-500">Tất cả xe đều đã có vị trí.</span>'}
      </div>
    </div>
 
-   <div class="flex flex-wrap gap-3 text-xs mb-3 items-center">
-     <span class="font-semibold">Phân loại màu trên sơ đồ:</span>
-     <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded inline-block" style="background:#ea580c"></span>Xe có biển số (VD: 50H12345 hoặc 12345)</span>
-     <span class="inline-flex items-center gap-1.5 font-semibold"><span class="w-3.5 h-3.5 rounded inline-block" style="background:#2563eb"></span>Xe mới 6 số VIN (VD: 123456)</span>
-     <span class="inline-flex items-center gap-1.5 text-slate-500"><span class="w-3.5 h-3.5 rounded inline-block border border-slate-300 bg-slate-100"></span>Ô trống</span>
-   </div>
-
-   <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">`;
+   <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">`;
   for(let d=1;d<=L.days;d++){
     let n=0;L.cols.forEach(c=>{for(let r=1;r<=L.rows;r++)if(byPos[`${d}|${c}|${r}`])n++;});
     h+=`<div class="card p-3"><div class="flex justify-between items-center mb-2"><b>Dãy ${d}</b><span class="text-xs text-slate-500">${n}/${L.cols.length*L.rows} xe</span></div>
@@ -1337,17 +1568,15 @@ function renderDash(){
         if(v){
           const vv=veh(v.key);
           const colorCls=isNewV(vv)?'v-vin':'v-plate';
-          const a=age(v);
-          h+=`<div class="cell ${colorCls}" data-pos="${p}" title="${esc(v.key)} · ${esc(vv.model||'')} (${a===null?'>31 ngày - ngày nhập = 0':a+' ngày'})">${esc(v.key)}</div>`;
+          h+=`<div class="cell ${colorCls}" data-pos="${p}">${esc(v.key)}</div>`;
         }
-        else h+=`<div class="cell empty ${selectedWaitId?'target':''}" data-pos="${p}" title="Trống (${posLabel(p)})">·</div>`;});
+        else h+=`<div class="cell empty ${selectedWaitId?'target':''}" data-pos="${p}">·</div>`;});
     }
     h+=`</div></div></div>`;
   }
   $('#dashBox').innerHTML=h+'</div>';
 }
 
-/* ---- Kéo thả xe trên sơ đồ ---- */
 function moveVisit(id,pos){
   const v=S.visits.find(x=>x.id===id&&!x.done);if(!v)return;
   if(!pos){assignPos(id,'');return;}
@@ -1355,7 +1584,7 @@ function moveVisit(id,pos){
   const other=active().find(x=>x.pos===pos&&x.id!==id);
   if(other){
     other.pos=v.pos||'';v.pos=pos;selectedWaitId=null;save();
-    toast(other.pos?`Đã hoán đổi vị trí ${v.key} ⇄ ${other.key}`:`Đã xếp ${v.key} vào ${posLabel(pos)}; ${other.key} về danh sách chưa có vị trí`);
+    toast(`Đã hoán đổi vị trí ${v.key} ⇄ ${other.key}`);
     return;
   }
   assignPos(id,pos);
@@ -1366,7 +1595,6 @@ function startDrag(st,x,y){
   st.started=true;st.src.classList.add('dragging');
   dragGhost=document.createElement('div');dragGhost.id='dragGhost';dragGhost.textContent=st.label;
   document.body.appendChild(dragGhost);moveGhost(x,y);
-  if(navigator.vibrate)try{navigator.vibrate(15);}catch(e){}
 }
 function moveGhost(x,y){
   if(!dragGhost)return;
@@ -1424,58 +1652,36 @@ $('#dashBox').addEventListener('click',e=>{
     const id=+wBtn.dataset.waitId;
     selectedWaitId=(selectedWaitId===id)?null:id;
     renderDash();
-    if(selectedWaitId){
-      const v=active().find(x=>x.id===selectedWaitId);
-      if(v) toast(`Đã chọn ${v.key} — hãy chạm vào ô trống trên sơ đồ`);
-    }
     return;
   }
   const c=e.target.closest('[data-pos]');if(!c)return;
   const p=c.dataset.pos,v=active().find(x=>x.pos===p);
   if(v){
     const vv=veh(v.key);
-    const firstIn=cycleStartDateOf(v.key,v);
-    showModal(`<div class="p-5"><div class="flex justify-between items-center"><h3 class="text-lg font-bold">${esc(v.key)} <span class="badge ml-1 ${isNewV(vv)?'bg-blue-100 text-blue-800':'bg-orange-100 text-orange-800'}">${esc(idTypeLabel(v.key))}</span></h3><button onclick="closeModal()" class="text-xl">✕</button></div>
+    showModal(`<div class="p-5"><div class="flex justify-between items-center"><h3 class="text-lg font-bold">${esc(v.key)}</h3><button onclick="closeModal()" class="text-xl">✕</button></div>
     <div class="mt-3 text-sm space-y-1.5">
       <div>Vị trí: <b>${esc(posLabel(p))}</b></div>
       <div>Dòng xe: <b>${esc(vv.model||'—')}</b> · Màu: <b>${esc(vv.color||'—')}</b></div>
-      <div>Ngày bắt đầu chu kỳ: <b>${fmt(cycleStartDateOf(v.key,v))}</b> ${ageBadge(v)}</div>
-      <div>Ngày nhập lượt gần nhất: <b>${fmt(v.inDate)}</b> (Tổng ${visitsOf(v.key).length} lượt)</div>
+      <div>Tuổi tồn: ${ageBadge(v)}</div>
       <div>Tình trạng: <b>${esc(statIn(v))}</b></div>
-      <div>Người gửi: <b>${esc(v.party||'—')}</b></div>
-      <div>Ghi chú: ${esc(v.noteIn||'—')}</div>
     </div>
     <div class="flex flex-wrap gap-2 mt-4">
       <button class="btn btn-primary" onclick="closeModal();quickExport('${esc(v.key)}')">📤 Xuất xe</button>
-      <button class="btn" style="border-color:#f59e0b;color:#b45309;background:#fffbeb" onclick="closeModal();assignPos(${v.id},'')">↩ Bỏ vị trí</button>
+      <button class="btn" onclick="closeModal();assignPos(${v.id},'')">↩ Bỏ vị trí</button>
       <button class="btn" onclick="editVisit(${v.id})">✏️ Sửa</button>
     </div></div>`);
   }else{
-    if(selectedWaitId){
-      assignPos(selectedWaitId, p);
-      return;
-    }
+    if(selectedWaitId){assignPos(selectedWaitId, p);return;}
     const waitList=active().filter(x=>!x.pos);
-    const waitHtml=waitList.length
-      ? `<div class="mt-3"><div class="text-xs font-bold text-slate-600 uppercase mb-1.5">Xếp nhanh xe từ danh sách chưa có vị trí (${waitList.length}):</div>
-         <div class="max-h-48 overflow-auto border border-slate-200 rounded-xl divide-y">
-         ${waitList.map(w=>{const wv=veh(w.key);return `<div class="flex items-center justify-between px-3 py-2 text-sm">
-           <div><b>${esc(w.key)}</b> <span class="text-xs text-slate-500">· ${esc(wv.model||'—')} · ${esc(statIn(w))}</span></div>
-           <button class="btn btn-sm btn-primary" onclick="closeModal();assignPos(${w.id},'${p}')">Xếp vào ô</button>
-         </div>`;}).join('')}
-         </div></div>`
-      : `<div class="text-xs text-slate-500 mt-3">Hiện không có xe nào trong danh sách chưa có vị trí.</div>`;
-
-    showModal(`<div class="p-5"><div class="flex justify-between"><h3 class="text-lg font-bold">Vị trí trống · ${esc(posLabel(p))}</h3><button onclick="closeModal()" class="text-xl">✕</button></div>
-    ${waitHtml}
-    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-      <span class="text-xs text-slate-500">Hoặc nhập xe mới trực tiếp vào ô này:</span>
-      <button class="btn btn-sm btn-primary" onclick="pendingPos='${p}';closeModal();quickImport('')">+ Nhập xe vào ô này</button>
-    </div></div>`);
+    showModal(`<div class="p-5"><div class="flex justify-between"><h3 class="text-lg font-bold">Ô trống · ${esc(posLabel(p))}</h3><button onclick="closeModal()" class="text-xl">✕</button></div>
+    <div class="mt-3 max-h-48 overflow-auto border rounded-xl divide-y">
+      ${waitList.map(w=>`<div class="flex items-center justify-between px-3 py-2 text-sm"><b>${esc(w.key)}</b><button class="btn btn-sm btn-primary" onclick="closeModal();assignPos(${w.id},'${p}')">Xếp vào ô</button></div>`).join('')||'<div class="p-3 text-xs text-slate-500">Không có xe chờ vị trí</div>'}
+    </div>
+    <div class="mt-3 text-right"><button class="btn btn-sm btn-primary" onclick="pendingPos='${p}';closeModal();quickImport('')">+ Nhập xe mới vào ô này</button></div></div>`);
   }
 });
 
-/* ================== CHI TIẾT HỒ SƠ XE & SỬA LƯỢT ================== */
+/* ================== CHI TIẾT HỒ SƠ XE & LỊCH SỬ ================== */
 function openVehicleDetail(key, focusVisitId){
   const v=findVeh(key);
   if(!v){toast('Không tìm thấy hồ sơ xe');return;}
@@ -1488,30 +1694,20 @@ function openVehicleDetail(key, focusVisitId){
   const historyRows=vs.slice().reverse().map((x,idx)=>{
     const nth=vs.length-idx;
     const isCur=!x.done;
-    return `<div class="rounded-xl border ${isCur?'border-orange-200 bg-orange-50/40':'border-slate-200 bg-slate-50/60'} p-3 text-xs space-y-1.5">
+    return `<div class="rounded-xl border ${isCur?'border-blue-200 bg-blue-50/40':'border-slate-200 bg-slate-50/60'} p-3 text-xs space-y-1.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="font-bold text-slate-800">Lần ${nth} · ${isCur?'<span class="badge bg-orange-100 text-orange-700">Đang trong bãi</span>':'<span class="badge bg-green-100 text-green-700">Đã xuất</span>'}</div>
+        <div class="font-bold text-slate-800">Lần ${nth} · ${isCur?'<span class="badge bg-blue-100 text-blue-800">Đang trong bãi</span>':'<span class="badge bg-green-100 text-green-700">Đã xuất</span>'}</div>
         <div class="flex gap-1.5">
-          <button class="btn btn-sm" onclick="editVisit(${x.id})">✏️ Sửa lượt này</button>
+          <button class="btn btn-sm" onclick="editVisit(${x.id})">✏️ Sửa</button>
           <button class="btn btn-sm btn-red" onclick="delVisit(${x.id}, true)">🗑️ Xóa</button>
         </div>
       </div>
       <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-slate-700">
-        <div><span class="text-slate-500">Ngày nhập:</span> <b>${fmt(x.inDate)}</b></div>
-        <div><span class="text-slate-500">Vị trí:</span> <b>${esc(posLabel(x.pos))}</b></div>
-        <div><span class="text-slate-500">Tình trạng vào:</span> <b>${esc(x.statusIn||'—')}</b></div>
-        <div><span class="text-slate-500">Người gửi:</span> <b>${esc(x.party||'—')}</b></div>
-        ${x.noteIn?`<div class="sm:col-span-2"><span class="text-slate-500">Ghi chú nhập:</span> ${esc(x.noteIn)}</div>`:''}
-        <div><span class="text-slate-500">DEPOT:</span> <b>${esc(v.depot||'—')}</b></div>
-        <div><span class="text-slate-500">CVDV PHỤ TRÁCH:</span> <b>${esc(v.cvdv||'—')}</b></div>
-        <div class="sm:col-span-2"><span class="text-slate-500">Giải pháp:</span> <b>${esc(v.solution||'—')}</b></div>
-        <div><span class="text-slate-500">NGÀY DỰ KIẾN HOÀN THÀNH:</span> <b>${esc(v.expectedCompletion||'—')}</b></div>
-        ${x.done?`
-          <div><span class="text-slate-500">Ngày xuất:</span> <b>${fmt(x.outDate)}</b></div>
-          <div><span class="text-slate-500">Tình trạng ra:</span> <b>${esc(x.statusOut||'—')}</b></div>
-          <div><span class="text-slate-500">Người nhận:</span> <b>${esc(x.receiver||'—')}</b></div>
-          ${x.noteOut?`<div><span class="text-slate-500">Ghi chú xuất:</span> ${esc(x.noteOut)}</div>`:''}
-        `:''}
+        <div>Ngày nhập: <b>${fmt(x.inDate)}</b></div>
+        <div>Vị trí: <b>${esc(posLabel(x.pos))}</b></div>
+        <div>Tình trạng vào: <b>${esc(x.statusIn||'—')}</b></div>
+        <div>Người gửi: <b>${esc(x.party||'—')}</b></div>
+        ${x.done?`<div>Ngày xuất: <b>${fmt(x.outDate)}</b></div><div>Tình trạng ra: <b>${esc(x.statusOut||'—')}</b></div>`:''}
       </div>
     </div>`;
   }).join('');
@@ -1521,58 +1717,44 @@ function openVehicleDetail(key, focusVisitId){
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-xl font-extrabold text-navy">${esc(v.key)}</h3>
-          <span class="badge ${isNewV(v)?'bg-blue-100 text-blue-800':'bg-slate-100 text-slate-700'}">${esc(idTypeLabel(v.key))}</span>
-          ${act?'<span class="badge bg-orange-100 text-orange-700">● Đang trong bãi</span>':'<span class="badge bg-green-100 text-green-700">✔ Đã xuất</span>'}
+          ${act?'<span class="badge bg-blue-100 text-blue-800">● Đang trong bãi</span>':'<span class="badge bg-green-100 text-green-700">✔ Đã xuất</span>'}
         </div>
-        <div class="text-xs text-slate-500 mt-1">Hồ sơ chi tiết phương tiện & lịch sử vào/ra bãi (${vs.length} lượt)</div>
       </div>
-      <button onclick="closeModal()" class="text-xl text-slate-400 hover:text-slate-700">✕</button>
+      <button onclick="closeModal()" class="text-xl text-slate-400">✕</button>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3 bg-slate-50 rounded-xl p-3 border border-slate-200 text-sm">
       <div><div class="text-xs text-slate-500">Dòng xe</div><div class="font-bold">${esc(v.model||'—')}</div></div>
       <div><div class="text-xs text-slate-500">Màu sắc</div><div class="font-bold">${esc(v.color||'—')}</div></div>
-      <div><div class="text-xs text-slate-500">Tổng lượt lưu bãi</div><div class="font-bold">${vs.length} lượt</div></div>
-      <div><div class="text-xs text-slate-500">Ngày bắt đầu chu kỳ gần nhất</div><div class="font-bold">${fmt(firstIn)}</div></div>
-      <div><div class="text-xs text-slate-500">Cập nhật gần nhất</div><div class="font-bold">${last?fmt(last.done?last.outDate:last.inDate):'—'}</div></div>
-      <div><div class="text-xs text-slate-500">${act?'Tuổi tồn hiện tại':'Trạng thái cuối'}</div><div class="font-bold">${act?ageBadge(act):'<span class="text-green-700">Đã xuất bãi</span>'}</div></div>
-      ${act?`<div class="col-span-2 sm:col-span-3 pt-1 border-t border-slate-200 flex flex-wrap gap-x-6 gap-y-1 text-xs">
-        <span>Vị trí hiện tại: <b class="text-vf">${esc(posLabel(act.pos))}</b></span>
-        <span>Tình trạng: <b>${esc(statIn(act))}</b></span>
-        <span>Người gửi: <b>${esc(act.party||'—')}</b></span>
-      </div>`:''}
+      <div><div class="text-xs text-slate-500">Tổng lượt</div><div class="font-bold">${vs.length} lượt</div></div>
+      <div><div class="text-xs text-slate-500">Chu kỳ hiện tại</div><div class="font-bold">${fmt(firstIn)}</div></div>
+      <div><div class="text-xs text-slate-500">${act?'Tuổi tồn':'Trạng thái'}</div><div class="font-bold">${act?ageBadge(act):'<span class="text-green-700">Đã xuất</span>'}</div></div>
     </div>
 
-    <section class="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-sm">
-      <div class="font-bold text-indigo-900 mb-2 flex items-center justify-between gap-2">
+    <section class="mt-3 rounded-xl border border-blue-100 bg-blue-50/50 p-3 text-sm">
+      <div class="font-bold text-blue-900 mb-2 flex items-center justify-between gap-2">
         <span>📋 Thông tin Viewer</span>
         <button class="btn btn-sm" onclick="editViewerInfo('${esc(v.key)}')">✏️ Chỉnh sửa</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-        <div><div class="text-xs text-slate-500">Depot</div><div class="font-semibold break-words">${esc(v.depot||'—')}</div></div>
+        <div><div class="text-xs text-slate-500">DEPOT</div><div class="font-semibold break-words">${esc(v.depot||'—')}</div></div>
         <div><div class="text-xs text-slate-500">CVDV PHỤ TRÁCH</div><div class="font-semibold break-words">${esc(v.cvdv||'—')}</div></div>
         <div class="sm:col-span-2"><div class="text-xs text-slate-500">GIẢI PHÁP</div><div class="font-semibold whitespace-pre-wrap break-words">${esc(v.solution||'—')}</div></div>
         <div><div class="text-xs text-slate-500">NGÀY DỰ KIẾN HOÀN THÀNH</div><div class="font-semibold">${esc(v.expectedCompletion||'—')}</div></div>
-        <div><div class="text-xs text-slate-500">Ghi chú Viewer</div><div class="font-semibold whitespace-pre-wrap break-words">${esc(v.viewer?.note||'—')}</div></div>
       </div>
     </section>
 
     <div class="flex flex-wrap gap-2 mt-3">
       ${act
         ? `<button class="btn btn-primary btn-sm" onclick="closeModal();quickExport('${esc(v.key)}')">📤 Xuất xe</button>
-           <button class="btn btn-sm" onclick="editVisit(${act.id})">✏️ Sửa / Bổ sung biển số</button>
-           ${act.pos?`<button class="btn btn-sm" style="border-color:#f59e0b;color:#b45309;background:#fffbeb" onclick="closeModal();assignPos(${act.id},'')">↩ Bỏ vị trí</button>`:''}`
-        : `<button class="btn btn-primary btn-sm" onclick="closeModal();quickImport('${esc(v.key)}')">📥 Nhập lại vào bãi</button>
-           ${targetVisit?`<button class="btn btn-sm" onclick="editVisit(${targetVisit.id})">✏️ Sửa / Bổ sung biển số</button>`:''}`
+           <button class="btn btn-sm" onclick="editVisit(${act.id})">✏️ Sửa thông tin</button>`
+        : `<button class="btn btn-primary btn-sm" onclick="closeModal();quickImport('${esc(v.key)}')">📥 Nhập lại vào bãi</button>`
       }
-      ${targetVisit?`<button class="btn btn-sm btn-red ml-auto" onclick="delVisit(${targetVisit.id}, true)">🗑️ Xóa lượt gần nhất</button>`:''}
     </div>
 
     <div class="mt-4">
-      <div class="text-xs font-bold uppercase text-slate-500 mb-2">Lịch sử chi tiết các lần vào / ra (${vs.length} lượt)</div>
-      <div class="space-y-2 max-h-64 overflow-auto pr-1">
-        ${historyRows || '<div class="text-sm text-slate-400">Chưa có lịch sử lượt lưu bãi.</div>'}
-      </div>
+      <div class="text-xs font-bold uppercase text-slate-500 mb-2">Lịch sử vào / ra (${vs.length} lượt)</div>
+      <div class="space-y-2 max-h-64 overflow-auto pr-1">${historyRows}</div>
     </div>
   </div>`);
 }
@@ -1580,7 +1762,7 @@ function openVehicleDetail(key, focusVisitId){
 function editViewerInfo(key){
   const v=S.vehicles[key];if(!v){toast('Không tìm thấy hồ sơ xe');return;}
   showModal(`<div class="p-4 sm:p-5">
-    <div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-extrabold text-slate-900">Sửa thông tin Viewer · ${esc(key)}</h3><p class="text-sm text-slate-500 mt-1">Cập nhật trực tiếp vào hồ sơ xe. Để trống trường nếu muốn xóa nội dung.</p></div><button class="btn min-w-11 min-h-11" onclick="closeModal()">✕</button></div>
+    <div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-extrabold text-slate-900">Sửa thông tin Viewer · ${esc(key)}</h3><p class="text-sm text-slate-500 mt-1">Để trống trường nếu muốn xóa nội dung.</p></div><button class="btn min-w-11 min-h-11" onclick="closeModal()">✕</button></div>
     <div class="grid grid-cols-1 gap-3 mt-4">
       <div><label class="block text-sm font-semibold mb-1">DEPOT</label><input id="viewer_depot" class="inp min-h-11" value="${esc(v.depot||'')}" placeholder="Nhập Depot"></div>
       <div><label class="block text-sm font-semibold mb-1">CVDV PHỤ TRÁCH</label><input id="viewer_cvdv" class="inp min-h-11" value="${esc(v.cvdv||'')}" placeholder="Nhập CVDV phụ trách"></div>
@@ -1604,80 +1786,46 @@ function saveViewerInfo(key){
 
 function editVisit(id){
   const v=S.visits.find(x=>x.id===id);if(!v)return;const vv=veh(v.key);
-  const dl=(n,arr)=>`<datalist id="${n}">${arr.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
-  showModal(`<div class="p-5"><div class="flex justify-between"><h3 class="text-lg font-bold">Sửa hồ sơ & lượt lưu bãi · ${esc(v.key)}</h3><button onclick="closeModal()" class="text-xl">✕</button></div>
+  showModal(`<div class="p-5"><div class="flex justify-between"><h3 class="text-lg font-bold">Sửa lượt lưu bãi · ${esc(v.key)}</h3><button onclick="closeModal()" class="text-xl">✕</button></div>
   <div class="grid sm:grid-cols-2 gap-3 mt-3">
-   <div class="sm:col-span-2">${lab('Biển số (VD: 50H12345 hoặc 12345) / 6 số VIN')}<input id="e_key" class="inp font-bold" value="${esc(v.key)}" autocapitalize="characters"></div>
-   <div>${lab('Dòng xe')}<input id="e_model" class="inp" list="dl_models" value="${esc(vv.model)}"></div>
+   <div class="sm:col-span-2">${lab('Biển số / 6 số VIN')}<input id="e_key" class="inp font-bold" value="${esc(v.key)}" autocapitalize="characters"></div>
+   <div>${lab('Dòng xe')}<input id="e_model" class="inp" value="${esc(vv.model)}"></div>
    <div>${lab('Màu sắc')}<input id="e_color" class="inp" list="colorList" value="${esc(vv.color)}"></div>
-   <div>${lab('Ngày nhập (trống = 0 / thiếu ngày)')}<input type="date" id="e_in" class="inp" value="${isValidInDate(v.inDate)?v.inDate:''}"></div>
+   <div>${lab('Ngày nhập')}<input type="date" id="e_in" class="inp" value="${isValidInDate(v.inDate)?v.inDate:''}"></div>
    <div>${lab('Vị trí')}<select id="e_pos" class="inp" ${v.done?'disabled':''}>${posOptions(v.pos,v.pos)}</select></div>
    <div>${lab('Người gửi')}<input id="e_party" class="inp" value="${esc(v.party)}"></div>
-   <div>${lab('Tình trạng vào')}<input id="e_stin" class="inp" list="dl_in" value="${esc(v.statusIn)}"></div>
+   <div>${lab('Tình trạng vào')}<input id="e_stin" class="inp" value="${esc(v.statusIn)}"></div>
    <div class="sm:col-span-2">${lab('Ghi chú nhập')}<textarea id="e_nin" rows="2" class="inp">${esc(v.noteIn)}</textarea></div>
    ${v.done?`<div>${lab('Ngày xuất')}<input type="date" id="e_out" class="inp" value="${v.outDate||''}"></div>
-   <div>${lab('Tình trạng ra')}<input id="e_stout" class="inp" list="dl_out" value="${esc(v.statusOut)}"></div>
-   <div>${lab('Người nhận')}<input id="e_recv" class="inp" value="${esc(v.receiver)}"></div>
-   <div>${lab('Ghi chú xuất')}<input id="e_nout" class="inp" value="${esc(v.noteOut)}"></div>`:''}
-  </div>${dl('dl_models',S.settings.models)}${dl('dl_in',S.settings.statusIn)}${dl('dl_out',S.settings.statusOut)}
+   <div>${lab('Tình trạng ra')}<input id="e_stout" class="inp" value="${esc(v.statusOut)}"></div>`:''}
+  </div>
   <div class="flex gap-2 mt-4"><button class="btn btn-primary" onclick="saveEdit(${id})">Lưu thay đổi</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>`);
 }
 async function saveEdit(id){
-  const v=S.visits.find(x=>x.id===id);
-  if(!v)return;
-  // Đọc toàn bộ giá trị form TRƯỚC khi hiện hộp xác nhận: askConfirm thay thế nội dung modal,
-  // nên các ô e_* sẽ biến mất và không thể đọc lại sau đó (gây lỗi, xe không về tồn bãi).
-  const form={};
-  document.querySelectorAll('#modalBody [id^="e_"]').forEach(el=>{form[el.id]=el.value;});
-  const g=n=>({value:form[n]===undefined?'':form[n]});
-  const before=JSON.parse(JSON.stringify(v));
+  const v=S.visits.find(x=>x.id===id);if(!v)return;
+  const g=n=>document.getElementById('e_'+n)||{value:''};
   const oldKey=v.key;
-  const wantsReopen=!!v.done && !g('e_out').value && !g('e_stout').value;
-  if(wantsReopen){
-    const accepted=await askConfirm('Hoàn tác xuất xe?',`Bạn đã xóa ngày xuất và tình trạng ra của xe ${v.key}. Xác nhận đưa xe trở lại trạng thái ĐANG TRONG BÃI? Lịch sử lượt này được giữ nguyên và vị trí cũ được bảo toàn.`,'Đưa về tồn bãi');
-    if(!accepted)return;
-  }
-  const newKey=cleanId(g('e_key').value)||oldKey;
+  const newKey=cleanId(g('key').value)||oldKey;
   if(newKey!==oldKey){
-    const existingTarget=S.vehicles[newKey];
-    if(existingTarget && !v.done && activeOf(newKey) && activeOf(newKey).id!==v.id){
-      toast(`Biển số ${newKey} hiện đã có xe khác đang trong bãi!`);return;
-    }
     const oldVeh=S.vehicles[oldKey]||{key:oldKey,plate:'',vin:'',model:'',color:''};
-    if(!existingTarget){
-      S.vehicles[newKey]={
-        key:newKey,
-        plate:isPlate(newKey)?newKey:'',
-        vin:isPlate(newKey)?'':newKey,
-        model:oldVeh.model||'',
-        color:oldVeh.color||''
-      };
+    if(!S.vehicles[newKey]){
+      S.vehicles[newKey]={key:newKey,plate:isPlate(newKey)?newKey:'',vin:isPlate(newKey)?'':newKey,model:oldVeh.model||'',color:oldVeh.color||''};
     }
     S.visits.forEach(x=>{if(x.key===oldKey)x.key=newKey;});
     delete S.vehicles[oldKey];
     v.key=newKey;
   }
   const vv=S.vehicles[v.key];
-  if(vv){vv.model=g('e_model').value.trim();vv.color=g('e_color').value.trim();
-    if(vv.model&&!S.settings.models.includes(vv.model))S.settings.models.push(vv.model);}
-  v.inDate=g('e_in').value||null;v.party=g('e_party').value.trim();v.statusIn=g('e_stin').value.trim();v.noteIn=g('e_nin').value.trim();
-  if(!v.done){const p=g('e_pos').value;if(p&&active().some(x=>x.pos===p&&x.id!==v.id)){toast('Vị trí đã có xe');return;}v.pos=p;}
-  if(v.statusIn&&!S.settings.statusIn.includes(v.statusIn))S.settings.statusIn.push(v.statusIn);
-  if(v.done){
-    v.outDate=g('e_out').value||null;v.statusOut=g('e_stout').value.trim();v.receiver=g('e_recv').value.trim();v.noteOut=g('e_nout').value.trim();
-    if(v.statusOut&&!S.settings.statusOut.includes(v.statusOut))S.settings.statusOut.push(v.statusOut);
-    if(!v.outDate&&!v.statusOut){v.done=false;v.receiver='';v.noteOut='';}
-  }
-  S.auditLog=Array.isArray(S.auditLog)?S.auditLog:[];
-  const changedFields=['key','inDate','done','outDate','statusOut','receiver','noteOut','statusIn','party','noteIn','pos'];
-  const changes={};changedFields.forEach(k=>{if((before[k]??null)!==(v[k]??null))changes[k]={before:before[k]??null,after:v[k]??null};});
-  if(Object.keys(changes).length){S.auditLog.push({at:Date.now(),action:'edit_visit',visitId:id,vehicleKey:v.key,changes});S.auditLog=S.auditLog.slice(-5000);}
-  closeModal();save();toast('Đã lưu thay đổi và ghi nhật ký chỉnh sửa');
+  if(vv){vv.model=g('model').value.trim();vv.color=g('color').value.trim();}
+  v.inDate=g('in').value||null;v.party=g('party').value.trim();v.statusIn=g('stin').value.trim();v.noteIn=g('nin').value.trim();
+  if(!v.done){const p=g('pos').value;if(p&&active().some(x=>x.pos===p&&x.id!==v.id)){toast('Vị trí đã có xe');return;}v.pos=p;}
+  if(v.done){v.outDate=g('out').value||null;v.statusOut=g('stout').value.trim();}
+  closeModal();save();toast('Đã lưu thay đổi');
 }
 async function delVisit(id, reopenDetail){
   const target=S.visits.find(v=>v.id===id);
   const key=target?target.key:null;
-  if(!await askConfirm('Xóa lượt lưu bãi?',`Bạn chắc chắn muốn xóa lượt vào/ra này của xe ${key||''}? Thao tác sẽ xóa dữ liệu của lượt được chọn.`,'Xóa lượt',true))return;
+  if(!await askConfirm('Xóa lượt lưu bãi?',`Xóa lượt này của xe ${key||''}?`,'Xóa lượt',true))return;
   S.visits=S.visits.filter(v=>v.id!==id);
   save();
   toast('Đã xóa lượt lưu bãi');
@@ -1685,46 +1833,26 @@ async function delVisit(id, reopenDetail){
   else if(reopenDetail) closeModal();
 }
 
-/* ================== LỊCH SỬ (GIỮ INPUT CỐ ĐỊNH — KHÔNG MẤT BÀN PHÍM SỐ/CHỮ MOBILE) ================== */
 const HF={q:'',status:'',from:'',to:'',depot:'',cvdv:''};
-function updateHistoryStatusIn(id,value){
-  const visit=S.visits.find(x=>Number(x.id)===Number(id));
-  if(!visit){toast('Không tìm thấy lượt lưu bãi');return;}
-  const previous=visit.statusIn||'';
-  visit.statusIn=String(value||'').trim();
-  if(visit.statusIn&&!S.settings.statusIn.includes(visit.statusIn))S.settings.statusIn.push(visit.statusIn);
-  try{save();toast('Đã cập nhật tình trạng vào');}
-  catch(err){visit.statusIn=previous;toast('Không lưu được tình trạng: '+(err.message||err));}
-}
-
 function renderHist(){
   const box=$('#histBox');
   if(!box.dataset.ready){
     box.dataset.ready='1';
-    box.innerHTML=`<div class="card p-3 sm:p-4">
-
-     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-       <div id="histSummary" class="text-sm text-slate-500"></div>
-       <button type="button" class="btn btn-sm btn-primary" onclick="exportYardXlsx()">⬇️ Xuất Excel tồn bãi</button>
+    box.innerHTML=`<div class="card p-3">
+     <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+       <div id="histSummary" class="text-xs font-semibold text-slate-600"></div>
+       <div class="flex gap-1.5">
+         <select id="histStatusFilter" class="inp" style="padding:4px 8px;font-size:12px;width:auto" onchange="HF.status=this.value;updateHistTable()">
+           <option value="">Tất cả trạng thái</option>
+           <option value="in">Trong bãi</option>
+           <option value="out">Đã xuất</option>
+         </select>
+         <button type="button" class="btn btn-sm btn-primary" onclick="exportYardXlsx()">⬇️ Excel</button>
+       </div>
      </div>
-     <div id="histTableWrap" class="overflow-x-auto overflow-y-auto" style="max-height:calc(100dvh - 280px);-webkit-overflow-scrolling:touch"></div>
+     <div id="histTableWrap" class="overflow-x-auto overflow-y-auto" style="max-height:calc(100dvh - 260px)"></div>
     </div>`;
-    $('#ht').addEventListener('change',e=>{HF.status=e.target.value;updateHistTable();});
-    $('#hf').addEventListener('change',e=>{HF.from=e.target.value;updateHistTable();});
-    $('#hto').addEventListener('change',e=>{HF.to=e.target.value;updateHistTable();});
   }
-  $('#ht').value=HF.status;
-  $('#hf').value=HF.from;
-  $('#hto').value=HF.to;
-  $('#ht').onchange=e=>{HF.status=e.target.value;updateHistTable();};
-  $('#hf').onchange=e=>{HF.from=e.target.value;updateHistTable();};
-  $('#hto').onchange=e=>{HF.to=e.target.value;updateHistTable();};
-  const depots=[...new Set(Object.values(S.vehicles||{}).map(v=>String(v.depot||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-  const cvdvs=[...new Set(Object.values(S.vehicles||{}).map(v=>String(v.cvdv||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-  const fillFilter=(id,all,label,value)=>{const el=$(id);if(!el)return;el.innerHTML=`<option value="">Tất cả ${label}</option>`+all.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');el.value=value||'';};
-  fillFilter('#filterDepot',depots,'DEPOT',HF.depot);fillFilter('#filterCvdv',cvdvs,'CVDV PHỤ TRÁCH',HF.cvdv);
-  $('#filterDepot').onchange=e=>{HF.depot=e.target.value;updateHistTable();};
-  $('#filterCvdv').onchange=e=>{HF.cvdv=e.target.value;updateHistTable();};
   updateHistTable();
 }
 
@@ -1739,69 +1867,43 @@ function updateHistTable(){
     const last=act||vs[vs.length-1];
     const inYard=!!act;
     const lastDate=inYard ? last.inDate : (last.outDate || last.inDate);
-    records.push({key:k,veh:vv,visits:vs,last,inYard,lastDate,firstIn:firstInDateOf(k)});
+    records.push({key:k,veh:vv,visits:vs,last,inYard,lastDate});
   });
 
   records=records.filter(r=>{
     if(HF.status==='in' && !r.inYard) return false;
     if(HF.status==='out' && r.inYard) return false;
-    if(HF.depot && String(r.veh.depot||'').trim()!==HF.depot) return false;
-    if(HF.cvdv && String(r.veh.cvdv||'').trim()!==HF.cvdv) return false;
     if(HF.q){
       const q=cleanId(HF.q), t=norm(HF.q);
-      const hay=norm((r.veh.model||'')+' '+(r.veh.color||'')+' '+(r.last.party||'')+' '+(r.last.receiver||'')+' '+(r.last.statusIn||'')+' '+(r.last.statusOut||''));
+      const hay=norm((r.veh.model||'')+' '+(r.veh.color||'')+' '+(r.last.party||'')+' '+(r.last.statusIn||''));
       if(!(r.key.includes(q)&&q) && !hay.includes(t)) return false;
     }
-    if(HF.from && (!isValidInDate(r.lastDate) || r.lastDate<HF.from)) return false;
-    if(HF.to && (!isValidInDate(r.lastDate) || r.lastDate>HF.to)) return false;
     return true;
   }).sort((a,b)=>(b.lastDate||'').localeCompare(a.lastDate||'') || b.last.id-a.last.id);
 
-  const shown=records.slice(0,400);
+  const shown=records.slice(0,300);
   const sumEl=$('#histSummary');
-  if(sumEl) sumEl.innerHTML=`Tổng <b>${records.length}</b> hồ sơ xe${records.length>400?' (hiển thị 400 mới nhất)':''} · <span class="text-xs text-vf font-medium">Chạm vào hàng bất kỳ để xem chi tiết</span>`;
+  if(sumEl) sumEl.innerHTML=`Danh sách xe: <b>${records.length}</b> hồ sơ`;
 
   const wrap=$('#histTableWrap');
   if(!wrap) return;
-  wrap.innerHTML=`<table class="t" style="min-width:1780px;white-space:normal"><thead><tr><th>#</th><th>Biển số / VIN</th><th>Dòng xe</th><th>Màu</th><th>Ngày nhập</th><th>Ngày xuất</th><th>Cập nhật cuối</th><th>Tuổi tồn</th><th>Vị trí</th><th>Tình trạng vào</th><th>Người gửi</th><th>Ghi chú nhập</th><th>Depot</th><th>CVDV PHỤ TRÁCH</th><th>Giải pháp</th><th>Ngày dự kiến hoàn thành</th><th>Tình trạng ra</th><th>Người nhận</th><th>Ghi chú xuất</th><th>Lượt</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  wrap.innerHTML=`<table class="t" style="min-width:760px"><thead><tr><th>#</th><th>Biển số / VIN</th><th>Dòng xe</th><th>Màu</th><th>Vị trí</th><th>Tuổi tồn</th><th>Tình trạng</th><th>Trạng thái</th></tr></thead><tbody>
    ${shown.map((r,i)=>{
      const v=r.last, vv=r.veh;
      const statusBadge=r.inYard
-       ? '<span class="badge bg-orange-100 text-orange-700">Trong bãi</span>'
+       ? '<span class="badge bg-blue-100 text-blue-800">Trong bãi</span>'
        : '<span class="badge bg-green-100 text-green-700">Đã xuất</span>';
-     const detailSummary=r.inYard
-       ? `${esc(posLabel(v.pos))} · ${esc(v.statusIn||'—')}`
-       : `${esc(v.statusOut||'Đã xuất')}`;
-     const person=r.inYard ? (v.party||'—') : (v.receiver||v.party||'—');
-     const tag=isNewV(vv)?' <span class="badge bg-blue-100 text-blue-800">Mới</span>':(isShortPlate(r.key)?' <span class="badge bg-amber-100 text-amber-800">5 số</span>':'');
      return `<tr class="clickable" onclick="openVehicleDetail('${esc(r.key)}', ${v.id})">
        <td>${i+1}</td>
-       <td><b class="${r.inYard?'plate-in-yard':''}">${esc(r.key)}</b>${tag}</td>
+       <td><b class="${r.inYard?'plate-in-yard':''}">${esc(r.key)}</b></td>
        <td>${esc(vv.model||'—')}</td>
        <td>${esc(vv.color||'—')}</td>
-       <td>${fmt(v.inDate)}</td>
-       <td>${v.done?fmt(v.outDate):'—'}</td>
-       <td>${fmt(r.lastDate)}</td>
-       <td>${r.inYard?ageBadge(v):'—'}</td>
        <td>${esc(posLabel(v.pos)||'—')}</td>
-       <td onclick="event.stopPropagation()"><select class="inp" style="min-width:155px;padding:6px" aria-label="Sửa tình trạng vào ${esc(r.key)}" onchange="updateHistoryStatusIn(${v.id},this.value)"><option value="">— Chưa chọn —</option>${(S.settings.statusIn||[]).map(st=>`<option value="${esc(st)}" ${st===(v.statusIn||'')?'selected':''}>${esc(st)}</option>`).join('')}</select></td>
-       <td>${esc(v.party||'—')}</td>
-       <td style="min-width:180px;max-width:260px">${esc(v.noteIn||'—')}</td>
-       <td>${esc(vv.depot||'—')}</td>
-       <td>${esc(vv.cvdv||'—')}</td>
-       <td style="min-width:220px;max-width:320px;white-space:pre-wrap">${esc(vv.solution||'—')}</td>
-       <td>${esc(vv.expectedCompletion||'—')}</td>
-       <td>${esc(v.statusOut||'—')}</td>
-       <td>${esc(v.receiver||'—')}</td>
-       <td style="min-width:180px;max-width:260px">${esc(v.noteOut||'—')}</td>
-       <td><span class="badge bg-slate-100 text-slate-700">${r.visits.length}</span></td>
+       <td>${r.inYard?ageBadge(v):'—'}</td>
+       <td>${esc(r.inYard?(v.statusIn||'—'):(v.statusOut||'Đã xuất'))}</td>
        <td>${statusBadge}</td>
-       <td class="whitespace-nowrap" onclick="event.stopPropagation()">
-         <button class="btn btn-sm btn-primary" onclick="openVehicleDetail('${esc(r.key)}', ${v.id})">Chi tiết</button>
-         <button class="btn btn-sm" onclick="editVisit(${v.id})">Sửa</button>
-       </td>
      </tr>`;
-   }).join('')||'<tr><td colspan="22" class="text-center text-slate-400 py-8">Chưa có hồ sơ xe phù hợp</td></tr>'}
+   }).join('')||'<tr><td colspan="8" class="text-center text-slate-400 py-8">Chưa có dữ liệu xe phù hợp</td></tr>'}
    </tbody></table>`;
 }
 
@@ -1812,6 +1914,8 @@ function calcKPI(){
   const old=act.filter(v=>!isNewV(veh(v.key)));
   return {total:act.length,old:old.length,nw:act.length-old.length,old11:old.filter(v=>age(v)===null||age(v)>=11).length};
 }
+
+const PAL=['#c9871a','#3f8f3f','#6d4fd6','#1e7fa8','#d6451f','#0f8b8d','#a43b8c','#6b7a1c'];
 function computeReport(from,to){
   const T=todayISO(),act=active(),R={};
   Object.assign(R,calcKPI());
@@ -1844,7 +1948,6 @@ function computeReport(from,to){
   if(R.noPos.length)R.pos.push(['Chưa có vị trí',R.noPos.length]);
   return R;
 }
-const PAL=['#c9871a','#3f8f3f','#6d4fd6','#1e7fa8','#d6451f','#0f8b8d','#a43b8c','#6b7a1c'];
 function listPlates(arr,max,withAge){
   const s=arr.slice(0,max).map(v=>withAge?`${v.key} (${age(v)} ngày)`:v.key).join(', ');
   return s+(arr.length>max?'…':'');
@@ -1894,8 +1997,7 @@ function renderReport(){
       <div style="font-size:34px;font-weight:600;letter-spacing:.01em" class="rp-title">BÁO CÁO TỔNG QUAN BÃI XE</div>
       <div style="font-size:17px;color:#c7d3e6;margin-top:10px">${isWeek?'Tuần':'Khoảng ngày'}: ${fmt(RP.from)} - ${fmt(RP.to)}</div>
     </div>
-    <div style="padding:22px 28px 26px;display:grid;gap:18px">
-      <div class="grid grid-cols-2 lg:grid-cols-4" style="gap:18px">
+    <div style="padding:22px 28px 26px;display:grid;gap:18px">      <div class="grid grid-cols-2 lg:grid-cols-4" style="gap:18px">
         ${kpi('TỔNG XE TỒN BÃI',R.total,'#13294B','#13294B')}${kpi('XE CŨ CÓ BIỂN',R.old,'#1E62D0','#2487a8')}${kpi('XE MỚI CHƯA BIỂN',R.nw,'#4f7d44','#5b8e4d')}${kpi('XE CŨ TỒN TỪ 11 NGÀY',R.old11,'#c62839','#c62839')}
       </div>
       <div class="report-chart-row" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:18px;align-items:stretch">
@@ -1966,103 +2068,55 @@ async function exportPNG(){
   finally{if(btn){btn.disabled=false;btn.textContent='🖼️ Xuất ảnh Báo cáo (PNG)';}}
 }
 
-function endedCycleVehicles(){
-  const result=[];
-  for(const key of Object.keys(S.vehicles||{})){
-    const vs=visitsOf(key);
-    if(!vs.length||vs.some(x=>!x.done))continue;
-    const last=vs.slice().sort((a,b)=>(Number(a.id)||0)-(Number(b.id)||0)).slice(-1)[0];
-    if(last.done&&isCustomerDeliveryStatus(last.statusOut))result.push({key,last,visits:vs.length});
-  }
-  return result;
-}
-function previewEndedCyclePurge(){
-  const rows=endedCycleVehicles();
-  if(!rows.length){showModal('<div class="p-4"><div class="flex justify-between"><b>Không có xe đủ điều kiện</b><button class="btn btn-sm" onclick="closeModal()">Đóng</button></div><p class="text-sm text-slate-500 mt-3">Không tìm thấy xe có lượt cuối thuộc trạng thái kết thúc chu kỳ và không còn lượt đang tồn.</p></div>');return;}
-  const html=rows.slice(0,250).map(x=>'<div class="flex justify-between gap-2 border-b py-2 text-sm"><b>'+esc(x.key)+'</b><span class="text-right text-slate-500">'+esc(x.last.statusOut||'')+' · '+fmt(x.last.outDate)+' · '+x.visits+' lượt</span></div>').join('');
-  showModal('<div class="p-4"><div class="flex justify-between items-center gap-2"><b class="text-lg text-red-700">Kiểm tra xóa dữ liệu đã kết thúc chu kỳ</b><button class="btn btn-sm" onclick="closeModal()">✕</button></div><p class="text-sm text-slate-600 mt-2">Tìm thấy <b>'+rows.length+' xe</b>. Xe có bất kỳ lượt đang mở nào đều đã bị loại khỏi danh sách. Thao tác sẽ xóa toàn bộ lịch sử của các xe bên dưới.</p><div class="max-h-64 overflow-auto border rounded-xl mt-3">'+html+'</div><div class="flex flex-wrap gap-2 mt-4"><button class="btn btn-red" onclick="executeEndedCyclePurge()">Tạo backup và xóa tận gốc</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>');
-}
-async function executeEndedCyclePurge(){
-  const rows=endedCycleVehicles();
-  if(!rows.length){closeModal();toast('Danh sách đã thay đổi, không còn xe đủ điều kiện.');return;}
-  const keys=rows.map(x=>x.key);
-  if(firebaseUser&&(!firebaseDb||!cloudReady)){
-    toast('Hãy đăng nhập và tải dữ liệu Cloud thành công trước khi xóa. Dữ liệu chưa được thay đổi.');return;
-  }
-  if(!await askConfirm('Xóa vĩnh viễn hồ sơ xe?', 'Sẽ xóa '+keys.length+' xe cùng toàn bộ lịch sử các chu kỳ tương ứng. Hệ thống đã tạo bước backup trước khi xóa. Thao tác không thể hoàn tác nếu không có bản sao lưu.', 'Tiếp tục xóa', true))return;
-  const original=JSON.parse(JSON.stringify(S));
-  try{
-    const blob=new Blob([JSON.stringify(original,null,1)],{type:'application/json'});
-    const saved=await saveOrShareBlob(blob,'QLBX34_backup_truoc_khi_xoa_'+todayISO()+'.json');
-    if(saved===false){toast('Không tạo được backup. Đã hủy xóa để bảo vệ dữ liệu.');return;}
-    const next=JSON.parse(JSON.stringify(original));
-    const keySet=new Set(keys);
-    next.visits=next.visits.filter(v=>!keySet.has(v.key));
-    keys.forEach(k=>delete next.vehicles[k]);
-    next.auditLog=Array.isArray(next.auditLog)?next.auditLog:[];
-    next.auditLog.push({at:Date.now(),action:'permanent_delete_ended_cycle_vehicles',vehicleKeys:keys,visitCount:original.visits.filter(v=>keySet.has(v.key)).length});
-    next.auditLog=next.auditLog.slice(-5000);
-    next.updatedAt=Date.now();
-    // Ghi Cloud trước để nếu Firebase từ chối thì dữ liệu máy vẫn còn nguyên.
-    if(firebaseUser){
-      await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(next);
-      fbUsageRecord('up','Xóa xe kết thúc chu kỳ trên Firebase',fbByteSize(next));
-    }
-    S=next;
-    await idbPutState();
-    closeModal();refresh();
-    toast('Đã xóa '+keys.length+' xe và toàn bộ lịch sử tương ứng'+(firebaseUser?' trên Firebase':'')+'.');
-  }catch(e){
-    // Nếu Cloud đã ghi nhưng IndexedDB lỗi, cố khôi phục Cloud từ bản sao lưu trong bộ nhớ.
-    try{if(firebaseUser&&firebaseDb)await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(original);}catch(rollbackError){showFirebaseError('Cảnh báo: không khôi phục được Cloud tự động. Giữ nguyên file backup trước khi xóa. '+firebaseErrorText(rollbackError));}
-    S=original;
-    try{await idbPutState();}catch(localError){}
-    showFirebaseError('Không hoàn tất được thao tác xóa: '+firebaseErrorText(e));
-    toast('Đã hủy xóa hoặc khôi phục bản dữ liệu trước thao tác. Kiểm tra file backup nếu có cảnh báo.');
-  }
-}
-
-/* ================== CÀI ĐẶT ================== */
+/* ================== CÀI ĐẶT HỆ THỐNG (CAMERA LƯU ẢNH, FIREBASE, EXCEL, JSON) ================== */
 function renderSettings(){
   const L=S.settings.layout;
-  const list=(kind,title,desc)=>`<div class="card p-4"><div class="font-bold">${title}</div><div class="text-xs text-slate-500 mb-3">${desc}</div>
+  const list=(kind,title)=>`<div class="card p-4"><div class="font-bold text-navy mb-2">${title}</div>
    <div class="space-y-2">${S.settings[kind].map((s,i)=>`<div class="flex gap-2"><input class="inp" value="${esc(s)}" data-act="ren" data-kind="${kind}" data-i="${i}"><button class="btn btn-red btn-sm" data-act="del" data-kind="${kind}" data-i="${i}">Xóa</button></div>`).join('')}</div>
-   <div class="flex gap-2 mt-3"><input id="add_${kind}" class="inp" placeholder="Thêm mới…" data-enter="${kind}"><button class="btn btn-primary" data-act="add" data-kind="${kind}">Thêm</button></div></div>`;
-  $('#settingsBox').innerHTML=`<div class="grid gap-4 lg:grid-cols-3">
-   ${list('statusIn','Tình trạng vào','Dùng khi nhập xe. Tình trạng mới tự hiện ở Báo cáo.')}
-   ${list('statusOut','Tình trạng ra','Dùng khi xuất xe. Tình trạng mới tự hiện ở Báo cáo.')}
-   ${list('models','Dòng xe','Danh mục dòng xe cho xe mới.')}
+   <div class="flex gap-2 mt-3"><input id="add_${kind}" class="inp" placeholder="Thêm mới…"><button class="btn btn-primary" data-act="add" data-kind="${kind}">Thêm</button></div></div>`;
+
+  $('#settingsBox').innerHTML=`
+  <div class="card p-4 mb-4 border border-blue-200 bg-blue-50/40">
+    <div class="font-extrabold text-navy">📷 Camera lưu ảnh tạm</div>
+    <div class="text-xs text-slate-600 mt-1">Đã tắt hoàn toàn chức năng gửi ảnh lên AI. Ảnh chụp được lưu riêng trong IndexedDB trên thiết bị, không tự đồng bộ ảnh lên Firebase.</div>
+    <button type="button" class="btn btn-primary mt-3" onclick="openAiCameraModal()">Mở Camera / Chọn ảnh</button>
   </div>
+
+  <div class="grid gap-4 lg:grid-cols-3">
+   ${list('statusIn','Tình trạng vào')}
+   ${list('statusOut','Tình trạng ra')}
+   ${list('models','Dòng xe')}
+  </div>
+
   <div class="card p-4 mt-4">
-   <div class="font-bold">🚚 Trạng thái xuất kết thúc chu kỳ tuổi tồn</div>
-   <div class="text-xs text-slate-500 mb-3">Chỉ các trạng thái trong danh sách này mới được xem là đã giao khách và kết thúc chu kỳ tồn. Mặc định: Giao GSM, Chuyển kho Tây Ninh. Các lần xuất với trạng thái khác không reset tuổi tồn. Sửa/xóa danh mục không thay đổi lịch sử giao dịch đã lưu.</div>
+   <div class="font-bold text-navy">🚚 Trạng thái xuất kết thúc chu kỳ tuổi tồn</div>
+   <div class="text-xs text-slate-500 mb-3">Chỉ trạng thái trong danh sách này mới kết thúc chu kỳ tuổi tồn. Mặc định: Giao GSM, Chuyển kho Tây Ninh. Các trạng thái khác không reset tuổi tồn.</div>
    <div class="space-y-2">${(S.settings.customerOutStatuses||[]).map((st,i)=>`<div class="flex gap-2"><input class="inp" value="${esc(st)}" data-act="customerRen" data-i="${i}"><button class="btn btn-red btn-sm" data-act="customerDel" data-i="${i}">Xóa</button></div>`).join('')||'<div class="text-sm text-slate-400">Chưa có trạng thái nào.</div>'}</div>
    <div class="flex gap-2 mt-3"><input id="add_customerOutStatus" class="inp" placeholder="VD: Giao khách / Chuyển kho…"><button class="btn btn-primary" data-act="customerAdd">Thêm trạng thái</button></div>
   </div>
+
   <div class="card p-4 mt-4">
-   <div class="flex items-center justify-between gap-3 flex-wrap"><div><div class="font-bold">☁️ Kết nối & đồng bộ Firebase</div><div class="text-xs text-slate-500">Quản lý đăng nhập, tải dữ liệu Cloud và theo dõi dung lượng tại đây.</div></div><button type="button" class="btn btn-primary" onclick="openFirebasePanel()">Mở Firebase</button></div>
+   <div class="flex items-center justify-between gap-3 flex-wrap"><div><div class="font-bold text-navy">☁️ Kết nối & đồng bộ Firebase</div><div class="text-xs text-slate-500">Đăng nhập, tải dữ liệu Cloud và theo dõi dung lượng.</div></div><button type="button" class="btn btn-primary" onclick="openFirebasePanel()">Mở Firebase</button></div>
   </div>
-  <div class="card p-4 mt-4 border border-red-200">
-   <div class="font-bold text-red-700">🗑️ Dọn dữ liệu xe đã kết thúc chu kỳ tuổi tồn</div>
-   <div class="text-xs text-slate-500 mt-1 mb-3">Chỉ chọn xe có lượt cuối đã xuất với trạng thái thuộc danh sách kết thúc chu kỳ và không còn lượt đang tồn. Xóa sẽ loại bỏ toàn bộ hồ sơ xe cùng lịch sử các lượt của xe đó khỏi thiết bị và Firebase (nếu đã tải Cloud).</div>
-   <button type="button" class="btn btn-red" onclick="previewEndedCyclePurge()">Kiểm tra xe đủ điều kiện xóa</button>
-   <div class="text-xs text-slate-500 mt-2">Luôn tạo file JSON dự phòng trước khi xác nhận xóa.</div>
-  </div>
+
   <div class="grid gap-4 lg:grid-cols-2 mt-4">
-   <div class="card p-4"><div class="font-bold">Vị trí bãi</div><div class="text-xs text-slate-500 mb-3">Sơ đồ: số dãy × tên cột × số hàng (hiện ${L.days*L.cols.length*L.rows} vị trí).</div>
-    <div class="grid grid-cols-2 gap-3"><div>${lab('Số dãy')}<input id="ly_days" type="number" min="1" max="12" class="inp" value="${L.days}"></div><div>${lab('Số hàng mỗi cột')}<input id="ly_rows" type="number" min="1" max="60" class="inp" value="${L.rows}"></div>
-    <div class="col-span-2">${lab('Tên các cột (cách nhau bằng dấu phẩy)')}<input id="ly_cols" class="inp" value="${esc(L.cols.join(', '))}"></div></div>
+   <div class="card p-4"><div class="font-bold text-navy mb-2">Vị trí bãi (${L.days} dãy × ${L.cols.length} cột × ${L.rows} hàng)</div>
+    <div class="grid grid-cols-2 gap-3"><div>${lab('Số dãy')}<input id="ly_days" type="number" min="1" max="12" class="inp" value="${L.days}"></div><div>${lab('Số hàng')}<input id="ly_rows" type="number" min="1" max="60" class="inp" value="${L.rows}"></div>
+    <div class="col-span-2">${lab('Tên các cột')}<input id="ly_cols" class="inp" value="${esc(L.cols.join(', '))}"></div></div>
     <button class="btn btn-primary mt-3" data-act="layout">Áp dụng sơ đồ</button></div>
-   <div class="card p-4"><div class="font-bold">Dữ liệu Offline (IndexedDB)</div><div class="text-xs text-slate-500 mb-3">Lưu cục bộ 100% trên thiết bị. Hỗ trợ sao lưu / khôi phục JSON & Excel (.xlsx).</div>
+   <div class="card p-4"><div class="font-bold text-navy mb-2">Sao lưu & Khôi phục dữ liệu</div>
     <div class="grid sm:grid-cols-2 gap-2">
      <button class="btn" data-act="expJson">⬇️ Xuất JSON</button><button class="btn" data-act="impJson">⬆️ Nhập JSON</button>
-     <button class="btn" data-act="expXlsx">⬇️ Xuất Excel (.xlsx)</button><button class="btn" data-act="impXlsx">⬆️ Nhập Excel (.xlsx)</button>
-     <button class="btn" data-act="impOpsXlsx">🧩 Nạp thông tin Viewer từ Excel (4 trường)</button>
-     <button class="btn" data-act="sample">🔄 Khôi phục dữ liệu mẫu</button><button class="btn btn-red" data-act="clear">🗑️ Xóa toàn bộ dữ liệu</button>
+     <button class="btn" data-act="expXlsx">⬇️ Xuất Excel (.xlsx)</button><button class="btn" data-act="impXlsx">⬆️ Khôi phục Excel gốc (2 sheet)</button>
+     <button class="btn col-span-2" data-act="impOpsXlsx">🧩 Nạp thông tin từ file Viewer</button>
+     <button class="btn" data-act="sample">🔄 Dữ liệu mẫu</button><button class="btn btn-red" data-act="clear">🗑️ Xóa dữ liệu</button>
     </div>
-    <div class="text-xs text-slate-500 mt-3">Tổng: ${Object.keys(S.vehicles).length} xe · ${S.visits.length} lượt lưu bãi · ${active().length} xe đang trong bãi.</div></div>
+    <div class="text-xs text-slate-500 mt-3">Tổng: ${Object.keys(S.vehicles).length} hồ sơ · ${S.visits.length} lượt lưu bãi · ${active().length} xe đang trong bãi.</div>
+    <div class="text-xs text-slate-500 mt-1">File Viewer chỉ đọc sheet “Xe trong bãi”; các sheet HCM7, HCM6, HCM1 và Lượt lưu bãi được bỏ qua.</div>
+   </div>
   </div>`;
 }
+
 const colorDL=document.createElement('datalist');colorDL.id='colorList';colorDL.innerHTML=['Trắng','Đen','Xanh','Đỏ','Xám','Bạc','Cam','Vàng'].map(c=>`<option value="${c}">`).join('');
 function settingsAdd(kind){
   const i=$('#add_'+kind),v=i.value.trim();if(!v)return;
@@ -2072,14 +2126,14 @@ function settingsAdd(kind){
 $('#settingsBox').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.act==='customerRen'){
-    const i=+t.dataset.i,old=(S.settings.customerOutStatuses||[])[i],nv=t.value.trim();
-    if(!nv||(nv!==old&&(S.settings.customerOutStatuses||[]).some((x,j)=>j!==i&&norm(x)===norm(nv)))){renderSettings();toast('Tên trạng thái không hợp lệ hoặc bị trùng');return;}
-    if(nv!==old){S.settings.customerOutStatuses[i]=nv;save();toast('Đã cập nhật cấu hình; lịch sử cũ được giữ nguyên.');}
+    const i=+t.dataset.i,arr=S.settings.customerOutStatuses||[],old=arr[i],nv=t.value.trim();
+    if(!nv||(nv!==old&&arr.some((x,j)=>j!==i&&norm(x)===norm(nv)))){renderSettings();toast('Tên trạng thái không hợp lệ hoặc bị trùng');return;}
+    if(nv!==old){arr[i]=nv;S.settings.customerOutStatuses=arr;save();toast('Đã cập nhật trạng thái kết thúc chu kỳ');}
     return;
   }
   if(t.dataset.act!=='ren')return;
   const kind=t.dataset.kind,i=+t.dataset.i,old=S.settings[kind][i],nv=t.value.trim();
-  if(!nv||(nv!==old&&S.settings[kind].includes(nv))){renderSettings();toast('Tên không hợp lệ hoặc bị trùng');return;}
+  if(!nv||(nv!==old&&S.settings[kind].some((x,j)=>j!==i&&norm(x)===norm(nv)))){renderSettings();toast('Tên không hợp lệ hoặc bị trùng');return;}
   if(nv===old)return;
   S.settings[kind][i]=nv;
   if(kind==='statusIn')S.visits.forEach(v=>{if(v.statusIn===old)v.statusIn=nv;});
@@ -2087,19 +2141,18 @@ $('#settingsBox').addEventListener('change',e=>{
   if(kind==='models')Object.values(S.vehicles).forEach(v=>{if(v.model===old)v.model=nv;});
   save();toast('Đã đổi tên và cập nhật dữ liệu liên quan');
 });
-$('#settingsBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.enter)settingsAdd(e.target.dataset.enter);});
 $('#settingsBox').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.act,kind=b.dataset.kind;
   if(a==='customerAdd'){
-    const input=$('#add_customerOutStatus'),v=input.value.trim();if(!v)return;
+    const input=$('#add_customerOutStatus'),v=(input?.value||'').trim();if(!v)return;
     S.settings.customerOutStatuses=S.settings.customerOutStatuses||[];
     if(S.settings.customerOutStatuses.some(x=>norm(x)===norm(v))){toast('Trạng thái đã tồn tại');return;}
     S.settings.customerOutStatuses.push(v);save();toast('Đã thêm trạng thái kết thúc chu kỳ');
   }
   else if(a==='customerDel'){
     const i=+b.dataset.i,arr=S.settings.customerOutStatuses||[],name=arr[i];
-    if(name!==undefined&&await askConfirm('Xóa trạng thái?',`Xóa "${name}" khỏi cấu hình cho các lần xuất tiếp theo? Lịch sử giao dịch không bị thay đổi.`,'Xóa',true)){arr.splice(i,1);save();toast('Đã xóa trạng thái khỏi cấu hình');}
+    if(name!==undefined&&await askConfirm('Xóa trạng thái?',`Xóa "${name}" khỏi cấu hình cho các lần xuất tiếp theo? Dữ liệu lượt đã lưu không bị thay đổi.`,'Xóa',true)){arr.splice(i,1);save();toast('Đã xóa trạng thái khỏi cấu hình');}
   }
   else if(a==='add')settingsAdd(kind);
   else if(a==='del'){const i=+b.dataset.i,name=S.settings[kind][i];if(await askConfirm('Xóa danh mục?',`Xóa "${name}" khỏi danh mục?`,'Xóa',true)){S.settings[kind].splice(i,1);save();}}
@@ -2108,99 +2161,24 @@ $('#settingsBox').addEventListener('click',async e=>{
     const cols=$('#ly_cols').value.split(',').map(s=>s.trim()).filter(Boolean);
     if(!cols.length){toast('Cần ít nhất 1 cột');return;}
     S.settings.layout={days,rows,cols};
-    const valid=new Set(allPositions());const bad=active().filter(v=>v.pos&&!valid.has(v.pos)).length;
+    const valid=new Set(allPositions()),bad=active().filter(v=>v.pos&&!valid.has(v.pos)).length;
     save();toast(bad?`Đã áp dụng. ${bad} xe đang ở vị trí ngoài sơ đồ mới — hãy sửa vị trí.`:'Đã áp dụng sơ đồ mới');
   }
-  else if(a==='expJson'){const backup=JSON.parse(JSON.stringify(S));saveOrShareBlob(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'}),`bai-xe-34_${todayISO()}.json`).then(ok=>{if(ok)toast('Đã lưu bản sao lưu JSON vào điện thoại');});}
+  else if(a==='expJson'){const backup=JSON.parse(JSON.stringify(S));saveOrShareBlob(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'}),`bai-xe-34_${todayISO()}.json`);}
   else if(a==='impJson')$('#fileJson').click();
   else if(a==='expXlsx')exportXlsx();
   else if(a==='impXlsx')$('#fileXlsx').click();
   else if(a==='impOpsXlsx')$('#fileOpsXlsx').click();
-  else if(a==='sample'){if(await askConfirm('Khôi phục dữ liệu mẫu?', 'Dữ liệu hiện tại sẽ bị thay thế bằng dữ liệu mẫu.', 'Khôi phục', true)){S=sample();save();toast('Đã khôi phục dữ liệu mẫu');}}
-  else if(a==='clear'){if(await askConfirm('Xóa toàn bộ dữ liệu xe?', 'Toàn bộ hồ sơ xe và lượt lưu bãi sẽ bị xóa. Danh mục cài đặt được giữ lại.', 'Xóa toàn bộ', true)){S.vehicles={};S.visits=[];S.notes={};save();toast('Đã xóa dữ liệu');}}
+  else if(a==='sample'){if(await askConfirm('Khôi phục dữ liệu mẫu?','Thay thế dữ liệu hiện tại bằng dữ liệu mẫu?','Khôi phục',true)){S=sample();save();}}
+  else if(a==='clear'){if(await askConfirm('Xóa toàn bộ dữ liệu?','Xóa toàn bộ hồ sơ xe và lượt lưu bãi?','Xóa',true)){S.vehicles={};S.visits=[];S.notes={};save();}}
 });
-// Nhập bổ sung theo TÊN TIÊU ĐỀ, không phụ thuộc vị trí cột trong Excel.
-// Tiêu đề phải tương ứng với tên trường của hệ thống; chỉ chuẩn hóa dấu/case/khoảng trắng.
-$('#fileOpsXlsx').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{
-    const sheets=await readXlsxPure(f,{'Xe trong bãi':'Biển số / VIN'});
-    const rows=sheets['Xe trong bãi'];
-    if(!Array.isArray(rows)||!rows.length)throw new Error('Không tìm thấy dữ liệu trong sheet “Xe trong bãi”.');
-    const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');
-    const headerNames=Object.keys(rows[0]||{});
-    const required=[
-      {key:'id',label:'Biển số / VIN',aliases:['Biển số / VIN','Biển số/VIN']},
-      {key:'depot',label:'DEPOT',aliases:['DEPOT']},
-      {key:'cvdv',label:'CVDV PHỤ TRÁCH',aliases:['CVDV PHỤ TRÁCH']},
-      {key:'solution',label:'GIẢI PHÁP',aliases:['GIẢI PHÁP']},
-      {key:'expected',label:'NGÀY DỰ KIẾN HOÀN THÀNH',aliases:['NGÀY DỰ KIẾN HOÀN THÀNH']}
-    ];
-    const headerMap={};
-    for(const field of required){
-      const accepted=new Set(field.aliases.map(norm));
-      const matches=headerNames.filter(h=>accepted.has(norm(h)));
-      if(matches.length===0)throw new Error(`Thiếu tiêu đề cột “${field.label}”. Hãy đặt đúng tên tiêu đề theo hệ thống; thứ tự cột tùy ý.`);
-      if(matches.length>1)throw new Error(`Có nhiều cột cùng khớp tiêu đề “${field.label}” (${matches.join(', ')}). Hãy chỉ giữ một cột.`);
-      headerMap[field.key]=matches[0];
-    }
-    const get=(row,key)=>row?.[headerMap[key]]??'';
-    const viewerDate=value=>{
-      const raw=String(value??'').trim();if(!raw)return '';
-      if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
-      const m=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-      if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
-      const n=Number(raw);
-      if(Number.isFinite(n)&&n>20000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+n*86400000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
-      return raw;
-    };
-    const sourceSeen=new Set(),updates=[],notFound=[],duplicates=[];
-    const keys=Object.keys(S.vehicles||{}),keyMap=new Map();
-    keys.forEach(k=>{const id=cleanId(k);if(id){if(!keyMap.has(id))keyMap.set(id,[]);keyMap.get(id).push(k);}});
-    let sourceRows=0,withCvdv=0,withSolution=0,withDate=0;
-    for(const r of rows){
-      const rawId=get(r,'id');
-      const id=cleanId(rawId);if(!id)continue;sourceRows++;
-      if(sourceSeen.has(id)){duplicates.push(String(rawId));continue;}sourceSeen.add(id);
-      const found=keyMap.get(id)||[];
-      if(found.length!==1){notFound.push(String(rawId));continue;}
-      const depot=String(get(r,'depot')??'').trim();
-      const cvdv=String(get(r,'cvdv')??'').trim();
-      const solution=String(get(r,'solution')??'').trim();
-      const expected=viewerDate(get(r,'expected'));
-      if(cvdv)withCvdv++;if(solution)withSolution++;if(expected)withDate++;
-      if(!depot&&!cvdv&&!solution&&!expected)continue;
-      updates.push({key:found[0],depot,cvdv,solution,expected});
-    }
-    if(!updates.length)throw new Error(`Không có dữ liệu phù hợp để cập nhật. Đã đọc ${sourceRows} mã xe; kiểm tra dữ liệu và các tiêu đề cột.`);
-    const preview=`Đã nhận diện cột theo tiêu đề (không theo vị trí):\n• Mã xe: ${headerMap.id}\n• DEPOT: ${headerMap.depot}\n• CVDV PHỤ TRÁCH: ${headerMap.cvdv}\n• GIẢI PHÁP: ${headerMap.solution}\n• NGÀY DỰ KIẾN HOÀN THÀNH: ${headerMap.expected}\n\nĐã đọc ${sourceRows} mã xe. Có ${updates.length} xe khớp và có ít nhất một trường cần cập nhật.\nCVDV PHỤ TRÁCH: ${withCvdv}\nGiải pháp: ${withSolution}\nNgày dự kiến hoàn thành: ${withDate}\nKhông tìm thấy/không duy nhất: ${notFound.length}\nMã trùng trong file nguồn: ${duplicates.length}\n\nChỉ cập nhật trường có dữ liệu; ô trống hoặc dấu “-” không xóa dữ liệu đích.\nKhông thay đổi lịch sử, tình trạng, ngày nhập hoặc vị trí.\n\nXác nhận cập nhật?`;
-    if(!await askConfirm('Xác nhận cập nhật Excel?',preview,'Cập nhật dữ liệu'))return;
-    let changed=0,fieldChanges={depot:0,cvdv:0,solution:0,expected:0};
-    updates.forEach(u=>{
-      const v=S.vehicles[u.key];let c=false;
-      if(u.depot&&v.depot!==u.depot){v.depot=u.depot;c=true;fieldChanges.depot++;}
-      if(u.cvdv&&v.cvdv!==u.cvdv){v.cvdv=u.cvdv;c=true;fieldChanges.cvdv++;}
-      if(u.solution&&v.solution!==u.solution){v.solution=u.solution;c=true;fieldChanges.solution++;}
-      if(u.expected&&v.expectedCompletion!==u.expected){v.expectedCompletion=u.expected;c=true;fieldChanges.expected++;}
-      if(c)changed++;
-    });
-    if(!changed){toast('Dữ liệu đã giống nhau, không có thay đổi cần lưu.');return;}
-    await save();
-    toast(`Đã cập nhật ${changed} xe: DEPOT ${fieldChanges.depot}, CVDV ${fieldChanges.cvdv}, Giải pháp ${fieldChanges.solution}, Ngày dự kiến ${fieldChanges.expected}.`);
-  }catch(err){console.error('Excel header-based import:',err);toast('Không thể cập nhật Excel: '+(err.message||err));}
-};
 
 $('#fileJson').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.visits)||!d.vehicles||typeof d.vehicles!=='object'||!d.settings)throw new Error('File JSON không đúng cấu trúc sao lưu Bãi Xe 34.');
-    if(!await askConfirm('Khôi phục JSON?', 'Nhập dữ liệu sẽ thay thế toàn bộ dữ liệu hiện tại trên thiết bị. Hãy chắc chắn file JSON là bản backup đúng.', 'Khôi phục', true))return;
-    S=d;S.notes=S.notes||{};S.seq=S.seq||Math.max(0,...S.visits.map(v=>v.id||0));
-    S.settings=S.settings||DEF_SETTINGS();
-    if(S.settings.cloud) delete S.settings.cloud;
-    save();toast('Đã nhập JSON');}catch(err){toast('Lỗi nhập JSON: '+err.message);}
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.visits)||!d.vehicles)throw new Error('File JSON không hợp lệ.');
+    S=d;S.settings=S.settings||DEF_SETTINGS();save();toast('Đã nhập JSON');}catch(err){toast('Lỗi: '+err.message);}
 };
 
-/* ================== XUẤT / NHẬP EXCEL THUẦN JS (APK READY) ================== */
 async function exportYardXlsx(){
   const act=active().sort((a,b)=>(age(b)??9999)-(age(a)??9999));
   const hdr=['STT','Biển số / VIN','Loại xe','Dòng xe','Màu sắc','Ngày bắt đầu chu kỳ','Ngày nhập gần nhất','Tuổi tồn (ngày)','Vị trí','Tình trạng','Người gửi','Ghi chú','DEPOT','CVDV PHỤ TRÁCH','GIẢI PHÁP','NGÀY DỰ KIẾN HOÀN THÀNH'];
@@ -2242,7 +2220,6 @@ async function exportYardXlsx(){
   const ok=await saveOrShareBlob(blob,`TonBai_Xe34_${todayISO()}.xlsx`);
   if(ok) toast(`Đã xuất ${act.length} xe tồn bãi ra Excel`);
 }
-
 async function exportXlsx(){
   const allRows=[['Biển số/VIN','Biển số','VIN','Dòng xe','Màu sắc','Ngày nhập','Vị trí','Mã vị trí','Người gửi','Tình trạng vào','Ghi chú nhập','Ngày xuất','Tình trạng ra','Người nhận','Ghi chú xuất']];
   S.visits.slice().sort((a,b)=>a.id-b.id).forEach(v=>{
@@ -2445,56 +2422,87 @@ $('#fileXlsx').onchange=async e=>{
   }catch(err){console.error('Excel full restore:',err);toast('Không thể khôi phục Excel: '+(err.message||err));}
 };
 
-/* ================== KHỞI ĐỘNG ================== */
+// Nhập bổ sung theo TÊN TIÊU ĐỀ, không phụ thuộc vị trí cột trong Excel.
+// Tiêu đề phải tương ứng với tên trường của hệ thống; chỉ chuẩn hóa dấu/case/khoảng trắng.
+$('#fileOpsXlsx').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const sheets=await readXlsxPure(f,{'Xe trong bãi':'Biển số / VIN'},['Xe trong bãi']);
+    const rows=sheets['Xe trong bãi'];
+    if(!Array.isArray(rows)||!rows.length)throw new Error('Không tìm thấy dữ liệu trong sheet “Xe trong bãi”.');
+    const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    const headerNames=Object.keys(rows[0]||{});
+    const required=[
+      {key:'id',label:'Biển số / VIN',aliases:['Biển số / VIN','Biển số/VIN']},
+      {key:'cvdv',label:'CVDV PHỤ TRÁCH',aliases:['CVDV PHỤ TRÁCH']},
+      {key:'solution',label:'GIẢI PHÁP',aliases:['GIẢI PHÁP','Giải Pháp -']},
+      {key:'expected',label:'NGÀY DỰ KIẾN HOÀN THÀNH',aliases:['NGÀY DỰ KIẾN HOÀN THÀNH']}
+    ];
+    const headerMap={};
+    for(const field of required){
+      const accepted=new Set(field.aliases.map(norm));
+      const matches=headerNames.filter(h=>accepted.has(norm(h)));
+      if(matches.length===0)throw new Error(`Thiếu tiêu đề cột “${field.label}”. Hãy kiểm tra sheet “Xe trong bãi”.`);
+      if(matches.length>1)throw new Error(`Có nhiều cột cùng khớp tiêu đề “${field.label}” (${matches.join(', ')}).`);
+      headerMap[field.key]=matches[0];
+    }
+    // DEPOT không có trong file Viewer 26.11; nếu có ở file khác thì mới nhận.
+    const depotMatches=headerNames.filter(h=>norm(h)==='DEPOT');
+    if(depotMatches.length>1)throw new Error('File Viewer có nhiều cột DEPOT trùng nhau.');
+    headerMap.depot=depotMatches[0]||null;
+    const get=(row,key)=>headerMap[key]?row?.[headerMap[key]]??'':'';
+    const viewerDate=value=>{
+      const raw=String(value??'').trim();if(!raw)return '';
+      if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+      const m=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+      const n=Number(raw);
+      if(Number.isFinite(n)&&n>20000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+n*86400000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+      return raw;
+    };
+    const sourceSeen=new Set(),updates=[],notFound=[],duplicates=[];
+    const keys=Object.keys(S.vehicles||{}),keyMap=new Map();
+    keys.forEach(k=>{const id=cleanId(k);if(id){if(!keyMap.has(id))keyMap.set(id,[]);keyMap.get(id).push(k);}});
+    let sourceRows=0,withCvdv=0,withSolution=0,withDate=0;
+    for(const r of rows){
+      const rawId=get(r,'id');
+      const id=cleanId(rawId);if(!id)continue;sourceRows++;
+      if(sourceSeen.has(id)){duplicates.push(String(rawId));continue;}sourceSeen.add(id);
+      const found=keyMap.get(id)||[];
+      if(found.length!==1){notFound.push(String(rawId));continue;}
+      const depot=String(get(r,'depot')??'').trim();
+      const cvdv=String(get(r,'cvdv')??'').trim();
+      const solution=String(get(r,'solution')??'').trim();
+      const expected=viewerDate(get(r,'expected'));
+      const cleanValue=x=>['-','—','0','NULL','N/A'].includes(String(x??'').trim().toUpperCase())?'':x;
+      if(cvdv)withCvdv++;if(solution)withSolution++;if(expected)withDate++;
+      const patch={key:found[0],depot:cleanValue(depot),cvdv:cleanValue(cvdv),solution:cleanValue(solution),expected:cleanValue(expected)};
+      if(!patch.depot&&!patch.cvdv&&!patch.solution&&!patch.expected)continue;
+      updates.push(patch);
+    }
+    if(!updates.length)throw new Error(`Không có dữ liệu phù hợp để cập nhật. Đã đọc ${sourceRows} mã xe; kiểm tra dữ liệu và các tiêu đề cột.`);
+    const preview=`Đã nhận diện cột theo tiêu đề (không theo vị trí):\n• Mã xe: ${headerMap.id}\n• DEPOT: ${headerMap.depot||'Không có trong file - giữ nguyên dữ liệu hiện tại'}\n• CVDV PHỤ TRÁCH: ${headerMap.cvdv}\n• GIẢI PHÁP: ${headerMap.solution}\n• NGÀY DỰ KIẾN HOÀN THÀNH: ${headerMap.expected}\n\nĐã đọc ${sourceRows} mã xe. Có ${updates.length} xe khớp và có ít nhất một trường cần cập nhật.\nCVDV PHỤ TRÁCH: ${withCvdv}\nGiải pháp: ${withSolution}\nNgày dự kiến hoàn thành: ${withDate}\nKhông tìm thấy/không duy nhất: ${notFound.length}\nMã trùng trong file nguồn: ${duplicates.length}\n\nChỉ cập nhật trường có dữ liệu; ô trống hoặc dấu “-” không xóa dữ liệu đích.\nKhông thay đổi lịch sử, tình trạng, ngày nhập hoặc vị trí.\n\nXác nhận cập nhật?`;
+    if(!await askConfirm('Xác nhận cập nhật Excel?',preview,'Cập nhật dữ liệu'))return;
+    let changed=0,fieldChanges={depot:0,cvdv:0,solution:0,expected:0};
+    updates.forEach(u=>{
+      const v=S.vehicles[u.key];let c=false;
+      if(u.depot&&v.depot!==u.depot){v.depot=u.depot;c=true;fieldChanges.depot++;}
+      if(u.cvdv&&v.cvdv!==u.cvdv){v.cvdv=u.cvdv;c=true;fieldChanges.cvdv++;}
+      if(u.solution&&v.solution!==u.solution){v.solution=u.solution;c=true;fieldChanges.solution++;}
+      if(u.expected&&v.expectedCompletion!==u.expected){v.expectedCompletion=u.expected;c=true;fieldChanges.expected++;}
+      if(c)changed++;
+    });
+    if(!changed){toast('Dữ liệu đã giống nhau, không có thay đổi cần lưu.');return;}
+    await save();
+    toast(`Đã cập nhật ${changed} xe: DEPOT ${fieldChanges.depot}, CVDV ${fieldChanges.cvdv}, Giải pháp ${fieldChanges.solution}, Ngày dự kiến ${fieldChanges.expected}.`);
+  }catch(err){console.error('Excel header-based import:',err);toast('Không thể cập nhật Excel: '+(err.message||err));}
+};/* ================== KHỞI ĐỘNG ================== */
 document.body.appendChild(colorDL);
-let ACTIVE_CHAT_THREAD='search';
-const CHAT_META={
-import:['Nhập xe','Nhập thông tin xe mới hoặc mở hồ sơ xe đã có để bắt đầu lượt lưu bãi.','Nhập biển số hoặc VIN…'],
-export:['Xuất xe','Tìm xe đang tồn bãi, kiểm tra thông tin và xác nhận xuất xe.','Nhập biển số hoặc VIN…'],
-search:['Tìm xe','Tra cứu bằng một phần biển số hoặc 6 số VIN; chọn kết quả để xem hồ sơ và lịch sử.','Tìm 5 số cuối biển số hoặc 6 số VIN…'],
-diagram:['Sơ đồ','Sơ đồ 5 khu vực bãi xe và thao tác xếp vị trí.','Tìm xe theo biển số hoặc VIN…'],
-report:['Báo cáo','Báo cáo tồn bãi, nhập xuất và tuổi tồn.',''],
-settings:['Cài đặt','Nhập Excel, xuất dữ liệu, sao lưu và cấu hình.','']
-};
-function switchChatThread(k){
- if(!CHAT_META[k])k='search';ACTIVE_CHAT_THREAD=k;
- document.querySelectorAll('.chat-thread').forEach(b=>b.classList.toggle('active',b.dataset.thread===k));
- document.getElementById('chatThreadName').textContent=CHAT_META[k][0];
- document.getElementById('chatInput').placeholder=CHAT_META[k][2];
- document.getElementById('chatInput').disabled=(k==='report'||k==='settings');
- document.getElementById('chatInput').value='';
- const box=document.getElementById('chatWelcome');
- if(box){
-  const action=k==='import'?'<button class="btn btn-primary" onclick="openNewImportDialog()">＋ Nhập xe</button>':k==='export'?'<button class="btn btn-primary" onclick="openExportDialog()">Chọn xe xuất bãi</button>':'';
-  box.innerHTML='<h2>'+CHAT_META[k][0]+'</h2><p>'+CHAT_META[k][1]+'</p>'+(action?'<div style="margin-top:14px">'+action+'</div>':'');
- }
- ['dash','hist','report','settings'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
- if(k==='diagram')setTab('dash');
- else if(k==='report')setTab('report');
- else if(k==='settings')setTab('settings');
- else if(k==='search')setTab('hist');
- else TAB='hist';
- const show={diagram:'dash',report:'report',settings:'settings',search:'hist'}[k];
- if(show)document.getElementById('tab-'+show).classList.remove('hidden');
- document.getElementById('chatContent').scrollTop=0;
-}
-function submitChatComposer(e){
- e.preventDefault();const q=document.getElementById('chatInput').value.trim();if(!q)return;
- const g=document.getElementById('globalSearch');if(g){g.value=q;g.dispatchEvent(new Event('input',{bubbles:true}));}
- if(ACTIVE_CHAT_THREAD==='import')openNewImportDialog();
- else if(ACTIVE_CHAT_THREAD==='export')openExportDialog();
- else if(ACTIVE_CHAT_THREAD==='search'){
-  const hits=globalMatches(q),box=document.getElementById('chatWelcome');
-  if(!hits.length){box.innerHTML='<h2>Kết quả tìm kiếm</h2><p>Không tìm thấy xe phù hợp với “'+esc(q)+'”. Hãy kiểm tra lại biển số hoặc VIN.</p>';return;}
-  box.innerHTML='<h2>Kết quả tìm kiếm · '+hits.length+' xe</h2><p>Chọn một xe để xem tình trạng và hồ sơ chi tiết.</p><div style="margin-top:12px;display:grid;gap:7px">'+hits.map(v=>{const a=activeOf(v.key);return '<button class="chat-action" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left" onclick="chooseGlobalResult(\''+esc(v.key)+'\')"><span><b>'+esc(v.key)+'</b><small style="display:block;color:#64748b;font-weight:400">'+esc(v.model||'Chưa rõ dòng xe')+' · '+(a?'Đang trong bãi':'Đã xuất')+'</small></span><span>'+(a?'🟠':'🟢')+'</span></button>';}).join('')+'</div>';
- }else if(ACTIVE_CHAT_THREAD==='diagram')setTab('dash');
-}
 load().then(()=>{
   bindGlobalSearch();
-  switchChatThread('search');
-  try{initFirebase();}catch(e){console.warn('Firebase initialization skipped:',e);}
+  backToThreadList();
+  try{initFirebase();}catch(e){}
 }).catch(e=>{
-  console.error(e);
   toast('Lỗi khởi tạo IndexedDB: '+(e.message||e));
 });
 </script>
