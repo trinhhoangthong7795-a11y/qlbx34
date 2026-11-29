@@ -1,4 +1,5 @@
 name: Build Android APK
+# Rebuild APK for the latest mobile chat UX and search fixes.
 
 on:
   workflow_dispatch:
