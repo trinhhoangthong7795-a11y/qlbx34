@@ -121,6 +121,8 @@ table.t tr.clickable:hover td{background:#eff6ff}
 #firebasePanel input,#firebasePanel button,#firebasePanel .grid{min-width:0;max-width:100%;box-sizing:border-box}
 #firebasePanel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 button{-webkit-tap-highlight-color:transparent}
+/* Tô nền xanh biển số đang tồn bãi; xe đã xuất hiển thị chữ thường */
+.plate-in-yard{display:inline-block;background:#16a34a;color:#fff!important;padding:3px 8px;border-radius:7px;font-weight:800;letter-spacing:.2px;box-shadow:0 1px 2px rgba(22,163,74,.18)}
 /* QLBX34 chat workspace — APK only */
 #appShell{max-width:none!important;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;background:#f7f9fc}
 #appShell>.app-topbar,#homeToolbar{display:none!important}
@@ -138,14 +140,18 @@ button{-webkit-tap-highlight-color:transparent}
 #chatWelcome h2{font-size:18px;font-weight:800;margin:0 0 6px;color:#0f172a}
 #chatWelcome p{font-size:13px;line-height:1.6;color:#64748b;margin:0}
 @media(max-width:680px){
-#chatWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:54px 50px minmax(0,1fr) 68px}
-#chatRail{grid-column:1;grid-row:1;border:0;border-bottom:1px solid #e5eaf0;padding:5px 7px;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
-#chatRail .rail-label{display:none}.chat-thread{width:auto;flex:none;padding:4px 7px;gap:4px;font-size:11px;margin:0}
+#chatWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:52px 54px minmax(0,1fr) 68px}
+#chatHead{grid-column:1;grid-row:1;padding:0 13px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+#chatRail{grid-column:1;grid-row:2;border:0;border-bottom:1px solid #e5eaf0;padding:6px 8px;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;background:#fff}
+#chatRail .rail-label{display:none}.chat-thread{width:auto;flex:none;padding:5px 9px;gap:5px;font-size:12px;margin:0;border:1px solid #edf1f5;border-radius:12px}
+.chat-thread.active{background:#dcfce7;color:#166534;border-color:#bbf7d0}
 .chat-thread .thread-icon{width:28px;height:28px;font-size:15px}
-#chatHead{grid-column:1;grid-row:2;padding:0 11px}
-#chatContent{grid-column:1;grid-row:3;padding:8px}
-#chatComposer{grid-column:1;grid-row:4;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
-#chatComposer input{height:43px}
+#chatContent{grid-column:1;grid-row:3;padding:9px;background:#f3f6fa}
+#chatContent main{max-width:100%;padding:0!important}
+#chatWelcome{max-width:100%;margin:5px 0 12px;padding:15px;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+#chatComposer{grid-column:1;grid-row:4;padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(15,23,42,.04)}
+#chatComposer input{height:45px;background:#f8fafc;border-color:#e2e8f0}
+#chatComposer button{min-width:48px;width:48px;height:48px!important;border-radius:50%!important;font-size:20px}
 }</style>
 </head>
 <body>
@@ -1019,7 +1025,7 @@ function bindGlobalSearch(){
       const z=a||visitsOf(v.key).slice(-1)[0]||{};
       return `<button type="button" class="w-full text-left px-3.5 py-2.5 border-b border-slate-100 hover:bg-blue-50 flex items-center justify-between gap-2" onclick="chooseGlobalResult('${esc(v.key)}')">
         <div class="min-w-0">
-          <div class="font-bold text-slate-900">${esc(v.key)} <span class="font-normal text-xs text-slate-500">· ${esc(v.model||'Chưa rõ dòng xe')} ${v.color?'('+esc(v.color)+')':''}</span></div>
+          <div class="font-bold text-slate-900"><span class="${a?'plate-in-yard':''}">${esc(v.key)}</span> <span class="font-normal text-xs text-slate-500">· ${esc(v.model||'Chưa rõ dòng xe')} ${v.color?'('+esc(v.color)+')':''}</span></div>
           <div class="text-xs text-slate-500 truncate">${a?esc(posLabel(a.pos))+' · '+esc(statIn(a)):esc(z.statusOut||'Đã xuất')} · ${esc(a?(z.party||'—'):(z.receiver||z.party||'—'))}</div>
         </div>
         <span class="badge ${a?'bg-orange-100 text-orange-700':'bg-green-100 text-green-700'}">${a?'Trong bãi':'Đã xuất'}</span>
@@ -1081,6 +1087,9 @@ function openExportDialog(){
   if(q.length>=3){
     const v=findVeh(q);
     if(v&&activeOf(v.key)){quickExport(v.key);return;}
+    // Cho phép xuất bằng 5 số cuối biển số, không bắt buộc nhập tiền tố tỉnh/thành.
+    const suffixHits=active().filter(x=>isPlate(x.key)&&cleanId(x.key).endsWith(q));
+    if(suffixHits.length===1){quickExport(suffixHits[0].key);return;}
   }
   const act=active();
   showModal(`<div class="p-4 sm:p-5">
@@ -1098,7 +1107,7 @@ function openExportDialog(){
     inp.focus();
     inp.oninput=()=>{
       const k=cleanId(inp.value);
-      const filtered=act.filter(v=>!k||v.key.includes(k)).slice(0,50);
+      const filtered=act.filter(v=>!k||cleanId(v.key).includes(k)||(isPlate(v.key)&&isShortPlate(k)&&cleanId(v.key).endsWith(k))).slice(0,50);
       $('#expActList').innerHTML=filtered.map(v=>{const vv=veh(v.key);return `<button type="button" class="w-full text-left px-3 py-2.5 hover:bg-blue-50 flex justify-between items-center" onclick="closeModal();quickExport('${esc(v.key)}')">
         <div><b>${esc(v.key)}</b> <span class="text-xs text-slate-500">· ${esc(vv.model||'—')} · ${esc(posLabel(v.pos))}</span></div>
         ${ageBadge(v)}
@@ -1767,7 +1776,7 @@ function updateHistTable(){
      const tag=isNewV(vv)?' <span class="badge bg-blue-100 text-blue-800">Mới</span>':(isShortPlate(r.key)?' <span class="badge bg-amber-100 text-amber-800">5 số</span>':'');
      return `<tr class="clickable" onclick="openVehicleDetail('${esc(r.key)}', ${v.id})">
        <td>${i+1}</td>
-       <td><b>${esc(r.key)}</b>${tag}</td>
+       <td><b class="${r.inYard?'plate-in-yard':''}">${esc(r.key)}</b>${tag}</td>
        <td>${esc(vv.model||'—')}</td>
        <td>${esc(vv.color||'—')}</td>
        <td>${fmt(v.inDate)}</td>
