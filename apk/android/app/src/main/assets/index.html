@@ -2455,7 +2455,10 @@ function switchChatThread(k){
  document.getElementById('chatInput').disabled=(k==='report'||k==='settings');
  document.getElementById('chatInput').value='';
  const box=document.getElementById('chatWelcome');
- if(box)box.innerHTML='<h2>'+CHAT_META[k][0]+'</h2><p>'+CHAT_META[k][1]+'</p>';
+ if(box){
+  const action=k==='import'?'<button class="btn btn-primary" onclick="openNewImportDialog()">＋ Nhập xe</button>':k==='export'?'<button class="btn btn-primary" onclick="openExportDialog()">Chọn xe xuất bãi</button>':'';
+  box.innerHTML='<h2>'+CHAT_META[k][0]+'</h2><p>'+CHAT_META[k][1]+'</p>'+(action?'<div style="margin-top:14px">'+action+'</div>':'');
+ }
  ['dash','hist','report','settings'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
  if(k==='diagram')setTab('dash');
  else if(k==='report')setTab('report');
@@ -2471,8 +2474,11 @@ function submitChatComposer(e){
  const g=document.getElementById('globalSearch');if(g){g.value=q;g.dispatchEvent(new Event('input',{bubbles:true}));}
  if(ACTIVE_CHAT_THREAD==='import')openNewImportDialog();
  else if(ACTIVE_CHAT_THREAD==='export')openExportDialog();
- else if(ACTIVE_CHAT_THREAD==='search')setTab('hist');
- else if(ACTIVE_CHAT_THREAD==='diagram')setTab('dash');
+ else if(ACTIVE_CHAT_THREAD==='search'){
+  const hits=globalMatches(q),box=document.getElementById('chatWelcome');
+  if(!hits.length){box.innerHTML='<h2>Kết quả tìm kiếm</h2><p>Không tìm thấy xe phù hợp với “'+esc(q)+'”. Hãy kiểm tra lại biển số hoặc VIN.</p>';return;}
+  box.innerHTML='<h2>Kết quả tìm kiếm · '+hits.length+' xe</h2><p>Chọn một xe để xem tình trạng và hồ sơ chi tiết.</p><div style="margin-top:12px;display:grid;gap:7px">'+hits.map(v=>{const a=activeOf(v.key);return '<button class="chat-action" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left" onclick="chooseGlobalResult(\''+esc(v.key)+'\')"><span><b>'+esc(v.key)+'</b><small style="display:block;color:#64748b;font-weight:400">'+esc(v.model||'Chưa rõ dòng xe')+' · '+(a?'Đang trong bãi':'Đã xuất')+'</small></span><span>'+(a?'🟠':'🟢')+'</span></button>';}).join('')+'</div>';
+ }else if(ACTIVE_CHAT_THREAD==='diagram')setTab('dash');
 }
 load().then(()=>{
   bindGlobalSearch();
