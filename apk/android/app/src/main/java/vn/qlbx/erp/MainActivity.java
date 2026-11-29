@@ -145,6 +145,7 @@ public class MainActivity extends Activity {
                 intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
                     "application/json",
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "image/*",
                     "application/octet-stream"
                 });
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
