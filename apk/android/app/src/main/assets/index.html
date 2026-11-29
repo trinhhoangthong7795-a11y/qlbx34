@@ -121,7 +121,32 @@ table.t tr.clickable:hover td{background:#eff6ff}
 #firebasePanel input,#firebasePanel button,#firebasePanel .grid{min-width:0;max-width:100%;box-sizing:border-box}
 #firebasePanel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 button{-webkit-tap-highlight-color:transparent}
-</style>
+/* QLBX34 chat workspace — APK only */
+#appShell{max-width:none!important;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;background:#f7f9fc}
+#appShell>.app-topbar,#homeToolbar{display:none!important}
+#chatWorkspace{height:100%;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 72px;background:#fff}
+#chatRail{grid-column:1;grid-row:1/4;border-right:1px solid #e5eaf0;background:#f8fafc;padding:12px 9px;overflow:auto}
+#chatHead{grid-column:2;grid-row:1;border-bottom:1px solid #e8edf3;display:flex;align-items:center;gap:10px;padding:0 15px;background:#fff}
+#chatContent{grid-column:2;grid-row:2;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px;background:#f7f9fc}
+#chatContent main{min-height:100%;padding:0!important;max-width:1100px;margin:auto}
+#chatComposer{grid-column:2;grid-row:3;border-top:1px solid #e8edf3;background:#fff;padding:9px 13px;display:flex;gap:8px;align-items:center}
+#chatComposer input{flex:1;min-width:0;height:45px;border:1px solid #d8e0e8;border-radius:24px;padding:0 15px;font-size:16px}
+.chat-thread{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:10px;border:0;border-radius:12px;background:transparent;color:#334155;font-weight:650;font-size:13px;margin:3px 0}
+.chat-thread.active{background:#dcfce7;color:#166534}
+.chat-thread .thread-icon{width:33px;height:33px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+#chatWelcome{max-width:680px;margin:12px auto;background:#fff;border:1px solid #e5eaf0;border-radius:16px;padding:20px}
+#chatWelcome h2{font-size:18px;font-weight:800;margin:0 0 6px;color:#0f172a}
+#chatWelcome p{font-size:13px;line-height:1.6;color:#64748b;margin:0}
+@media(max-width:680px){
+#chatWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:54px 50px minmax(0,1fr) 68px}
+#chatRail{grid-column:1;grid-row:1;border:0;border-bottom:1px solid #e5eaf0;padding:5px 7px;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+#chatRail .rail-label{display:none}.chat-thread{width:auto;flex:none;padding:4px 7px;gap:4px;font-size:11px;margin:0}
+.chat-thread .thread-icon{width:28px;height:28px;font-size:15px}
+#chatHead{grid-column:1;grid-row:2;padding:0 11px}
+#chatContent{grid-column:1;grid-row:3;padding:8px}
+#chatComposer{grid-column:1;grid-row:4;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+#chatComposer input{height:43px}
+}</style>
 </head>
 <body>
 <div id="appShell">
@@ -167,13 +192,24 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
   </section>
 
-  <main class="flex-1 p-3 sm:p-5">
+  <div id="chatWorkspace">
+<nav id="chatRail" aria-label="Cuộc trò chuyện">
+<div class="rail-label" style="font-size:10px;font-weight:800;color:#94a3b8;padding:6px 9px">QLBX34 · HỘI THOẠI</div>
+<button class="chat-thread" data-thread="import" onclick="switchChatThread('import')"><span class="thread-icon">🚘</span>Nhập xe</button>
+<button class="chat-thread" data-thread="export" onclick="switchChatThread('export')"><span class="thread-icon">📤</span>Xuất xe</button>
+<button class="chat-thread" data-thread="search" onclick="switchChatThread('search')"><span class="thread-icon">🔎</span>Tìm xe</button>
+<button class="chat-thread" data-thread="diagram" onclick="switchChatThread('diagram')"><span class="thread-icon">🗺️</span>Sơ đồ</button>
+<button class="chat-thread" data-thread="report" onclick="switchChatThread('report')"><span class="thread-icon">📊</span>Báo cáo</button>
+<button class="chat-thread" data-thread="settings" onclick="switchChatThread('settings')"><span class="thread-icon">⚙️</span>Cài đặt</button>
+</nav>
+<header id="chatHead"><div style="width:32px;height:32px;border-radius:10px;background:#16a34a;color:white;display:grid;place-items:center;font-weight:900">34</div><div><div id="chatThreadName" style="font-weight:800;color:#0f172a">Tìm xe</div><div style="font-size:11px;color:#64748b">Quản lý bãi xe 34</div></div><span style="margin-left:auto;font-size:11px;color:#15803d">● Offline</span></header>
+<div id="chatContent"><main class="flex-1 p-3 sm:p-5">
     <div id="actionPanel" class="hidden card p-3 sm:p-4 mb-4 border-2 border-blue-200 bg-blue-50/30"></div>
     <section id="tab-dash" class="hidden"><div id="dashBox"></div></section>
     <section id="tab-hist"><div id="histBox"></div></section>
     <section id="tab-report" class="hidden"><div id="reportBox"></div></section>
     <section id="tab-settings" class="hidden"><div id="settingsBox"></div></section>
-  </main>
+  </main><div id="chatWelcome"><h2>Tra cứu thông tin xe</h2><p>Nhập một phần biển số hoặc 6 số VIN để tìm xe trong bãi.</p></div></div><form id="chatComposer" onsubmit="submitChatComposer(event)"><input id="chatInput" autocomplete="off" placeholder="Tìm 5 số cuối biển số hoặc 6 số VIN…"><button class="btn btn-primary" type="submit" style="height:44px;border-radius:22px">➤</button></form></div>
 </div>
 
 <div id="modal" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-3">
@@ -2402,9 +2438,45 @@ $('#fileXlsx').onchange=async e=>{
 
 /* ================== KHỞI ĐỘNG ================== */
 document.body.appendChild(colorDL);
+let ACTIVE_CHAT_THREAD='search';
+const CHAT_META={
+import:['Nhập xe','Nhập thông tin xe mới hoặc mở hồ sơ xe đã có để bắt đầu lượt lưu bãi.','Nhập biển số hoặc VIN…'],
+export:['Xuất xe','Tìm xe đang tồn bãi, kiểm tra thông tin và xác nhận xuất xe.','Nhập biển số hoặc VIN…'],
+search:['Tìm xe','Tra cứu bằng một phần biển số hoặc 6 số VIN; chọn kết quả để xem hồ sơ và lịch sử.','Tìm 5 số cuối biển số hoặc 6 số VIN…'],
+diagram:['Sơ đồ','Sơ đồ 5 khu vực bãi xe và thao tác xếp vị trí.','Tìm xe theo biển số hoặc VIN…'],
+report:['Báo cáo','Báo cáo tồn bãi, nhập xuất và tuổi tồn.',''],
+settings:['Cài đặt','Nhập Excel, xuất dữ liệu, sao lưu và cấu hình.','']
+};
+function switchChatThread(k){
+ if(!CHAT_META[k])k='search';ACTIVE_CHAT_THREAD=k;
+ document.querySelectorAll('.chat-thread').forEach(b=>b.classList.toggle('active',b.dataset.thread===k));
+ document.getElementById('chatThreadName').textContent=CHAT_META[k][0];
+ document.getElementById('chatInput').placeholder=CHAT_META[k][2];
+ document.getElementById('chatInput').disabled=(k==='report'||k==='settings');
+ document.getElementById('chatInput').value='';
+ const box=document.getElementById('chatWelcome');
+ if(box)box.innerHTML='<h2>'+CHAT_META[k][0]+'</h2><p>'+CHAT_META[k][1]+'</p>';
+ ['dash','hist','report','settings'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+ if(k==='diagram')setTab('dash');
+ else if(k==='report')setTab('report');
+ else if(k==='settings')setTab('settings');
+ else if(k==='search')setTab('hist');
+ else TAB='hist';
+ const show={diagram:'dash',report:'report',settings:'settings',search:'hist'}[k];
+ if(show)document.getElementById('tab-'+show).classList.remove('hidden');
+ document.getElementById('chatContent').scrollTop=0;
+}
+function submitChatComposer(e){
+ e.preventDefault();const q=document.getElementById('chatInput').value.trim();if(!q)return;
+ const g=document.getElementById('globalSearch');if(g){g.value=q;g.dispatchEvent(new Event('input',{bubbles:true}));}
+ if(ACTIVE_CHAT_THREAD==='import')openNewImportDialog();
+ else if(ACTIVE_CHAT_THREAD==='export')openExportDialog();
+ else if(ACTIVE_CHAT_THREAD==='search')setTab('hist');
+ else if(ACTIVE_CHAT_THREAD==='diagram')setTab('dash');
+}
 load().then(()=>{
   bindGlobalSearch();
-  setTab('dash');
+  switchChatThread('search');
   try{initFirebase();}catch(e){console.warn('Firebase initialization skipped:',e);}
 }).catch(e=>{
   console.error(e);
