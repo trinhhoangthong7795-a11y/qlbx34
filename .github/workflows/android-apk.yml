@@ -1,7 +1,13 @@
 name: Build Android APK
+# Rebuild APK for the latest mobile chat UX and search fixes.
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apk/android/**"
+      - ".github/workflows/android-apk.yml"
   push:
     branches: [main]
     paths:
@@ -52,6 +58,21 @@ jobs:
             echo "Camera AI/Gemini code must not be present in the APK source"; exit 1
           fi
           grep -Fq 'addJavascriptInterface(new AndroidFileBridge(), "AndroidFile")' apk/android/app/src/main/java/vn/qlbx/erp/MainActivity.java
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("apk/android/app/src/main/assets/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S | re.I)
+          if not scripts:
+              raise SystemExit("No inline JavaScript blocks found")
+          for i, script in enumerate(scripts):
+              Path(f"/tmp/qlbx-inline-{i}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline JavaScript blocks")
+          PY
+          for f in /tmp/qlbx-inline-*.js; do node --check "$f"; done
 
       - name: Build debug APK
         run: gradle -p apk/android assembleDebug --no-daemon
