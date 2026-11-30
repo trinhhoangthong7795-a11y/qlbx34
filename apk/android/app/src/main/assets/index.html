@@ -498,6 +498,7 @@ function queueFirebaseSync(){
   cloudTimer=setTimeout(async()=>{
     try{
       const payload=JSON.parse(JSON.stringify(S));
+      if(Array.isArray(payload.pendingQueue)){payload.pendingQueue=payload.pendingQueue.filter(item=>!item.photoOnly);payload.pendingQueue.forEach(item=>{delete item.photoId;delete item.needsOCR;});}
       await firebaseDb.ref(CLOUD_STATE_PATH(firebaseUser.uid)).set(payload);
       fbUsageRecord('up','Ghi đồng bộ tự động',fbByteSize(payload));
     }catch(e){}
@@ -548,6 +549,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const p2=n=>String(n).padStart(2,'0');
 const isoOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const todayISO=()=>isoOf(new Date());
+const clockNow=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes())}`;};
 const toD=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));};
 const addDays=(iso,n)=>{const d=toD(iso);d.setUTCDate(d.getUTCDate()+n);return `${d.getFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`;};
 const diff=(a,b)=>Math.round((toD(b)-toD(a))/864e5);
@@ -997,6 +999,7 @@ function updateChatThreadBadges(){
   const list=Array.isArray(S?.pendingQueue)?S.pendingQueue:[];
   const impList=list.filter(x=>x.type==='import');
   const expList=list.filter(x=>x.type==='export');
+
   const bImp=$('#badge-import');
   if(bImp){bImp.textContent=impList.length;bImp.classList.toggle('hidden',impList.length===0);}
   const pImp=$('#preview-import');
@@ -1145,7 +1148,7 @@ function renderPendingThreadBox(){
       <div class="zalo-msg-row me">
         <div class="zalo-bubble" style="min-width:240px">
           <div class="flex items-center justify-between gap-3">
-            <span class="font-extrabold text-base text-slate-900">${esc(item.code||'ẢNH CHỜ XÁC NHẬN')}</span>
+            <span class="font-extrabold text-base text-slate-900">${esc(item.code||(item.needsOCR?'ẢNH CHỜ ĐỌC BIỂN SỐ':'ẢNH CHỜ XÁC NHẬN'))}</span>
             <span class="badge ${isImp?'bg-blue-100 text-blue-800':'bg-orange-100 text-orange-800'}">Chờ ${isImp?'nhập':'xuất'}</span>
           </div>
           <div class="text-xs mt-1">${matchInfo}</div>
@@ -1153,6 +1156,7 @@ function renderPendingThreadBox(){
           ${item.note?`<div class="text-xs text-slate-700 mt-1">📝 ${esc(item.note)}</div>`:''}
           <div class="flex items-center justify-end gap-2 mt-2.5 pt-2 border-t border-blue-200/70">
             <button type="button" class="btn btn-sm btn-primary" onclick="proceedPendingItem('${esc(item.id)}')">${isImp?'✓ Mở xác nhận nhập':'✓ Mở xác nhận xuất'}</button>
+            ${item.photoOnly&&item.photoId?`<button type="button" class="btn btn-sm btn-primary" onclick="recognizePendingPhoto('${esc(item.id)}')">🔎 Đọc biển số</button>`:''}
             ${item.photoId?`<button type="button" class="btn btn-sm" onclick="downloadPendingPhoto('${esc(item.photoId)}')">⬇️ Ảnh</button>`:''}
             <button type="button" class="btn btn-sm btn-red" onclick="deletePendingItem('${esc(item.id)}')">Xóa</button>
           </div>
@@ -1219,7 +1223,7 @@ function closeActionPanel(){
 function vehCard(v){
   const vs=visitsOf(v.key),last=vs[vs.length-1],a=activeOf(v.key);
   const firstIn=cycleStartDateOf(v.key,v);
-  const lastStr=last?`${fmt(last.inDate)} – ${last.done?fmt(last.outDate):'nay'}`:'—';
+  const lastStr=last?`${fmt(last.inDate)}${last.inTime?' '+last.inTime:''} – ${last.done?fmt(last.outDate)+(last.outTime?' '+last.outTime:''):'nay'}`:'—';
   const row=(l,x)=>`<div><span class="text-slate-500">${l}:</span> <b>${x}</b></div>`;
   return `<div class="bg-white rounded-xl border border-slate-200 p-3 flex gap-3 mt-2">${carSvg}
    <div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm flex-1 min-w-0">
@@ -1515,13 +1519,13 @@ function quickImport(id){
   const ai=window._aiPrefill||{};
   window._aiPrefill=null;
 
-  const uid='f'+(++uidc),isNew=!v,lp=lastPrefs();
+  const uid='f'+(++uidc),isNew=!v,lp=lastPrefs(),targetPos=pendingPos;pendingPos='';
   const stIn=S.settings.statusIn,mods=S.settings.models;
   const selSt=stIn.includes(lp.statusIn)?lp.statusIn:'';
   const selMd=(ai.model&&mods.includes(ai.model))?ai.model:(mods.includes(lp.model)?lp.model:'');
   const selColor=ai.color||'';
   const parties=recentParties(),selParty=lp.party||'';
-  FORMS[uid]={kind:'qin',key:v?v.key:clean,isNew,statusIn:selSt,model:selMd,color:selColor,party:selParty};
+  FORMS[uid]={kind:'qin',key:v?v.key:clean,isNew,statusIn:selSt,model:selMd,color:selColor,party:selParty,pos:targetPos};
   const vs=v?visitsOf(v.key).length:0;
   const suffixMatches=(!v && isShortPlate(clean))?findPartialSuffixVehs(clean):[];
   const suffixAlert=suffixMatches.length?`<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
@@ -1565,6 +1569,8 @@ function confirmQuickIn(uid){
   const party=(document.getElementById(uid+'_party')||{value:''}).value.trim();
   const color=(document.getElementById(uid+'_color')||{value:f.color||''}).value.trim();
   const st=f.statusIn||'';
+  const pos=f.pos||'';
+  if(pos&&active().some(x=>x.pos===pos)){toast('Vị trí đã có xe, vui lòng chọn ô khác.');return;}
   let v=findVeh(finalKey);
   if(v&&activeOf(v.key)){toast(`Xe ${v.key} đang trong bãi!`);return;}
   if(!v){
@@ -1572,7 +1578,7 @@ function confirmQuickIn(uid){
     v=S.vehicles[finalKey];
   }
   const date=todayISO();
-  S.visits.push({id:nextId(),key:v.key,inDate:date,pos:'',party,statusIn:st,noteIn:'',done:false,outDate:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
+  S.visits.push({id:nextId(),key:v.key,inDate:date,inTime:clockNow(),pos,party,statusIn:st,noteIn:'',done:false,outDate:null,outTime:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
   savePrefs({party,statusIn:st,model:f.model||lastPrefs().model});
   removePendingByKey('import',v.key);
   save();
@@ -1595,6 +1601,7 @@ function startImport(id){
     <div class="sm:col-span-2">${lab('Biển số / 6 số VIN')}<input id="${uid}_key" class="inp" value="${esc(clean||'')}" placeholder="VD: 12345 hoặc 50H12345 hoặc 716717" autocapitalize="characters"></div>
     ${newFields}
     <div>${lab('Ngày nhập')}<input type="date" id="${uid}_date" class="inp" value="${todayISO()}"></div>
+    <div>${lab('Giờ vào')}<input type="time" id="${uid}_time" class="inp" value="${clockNow()}"></div>
     <div>${lab('Vị trí bãi')}<select id="${uid}_pos" class="inp">${posOptions(pp)}</select></div>
     <div>${lab('Người gửi')}<input id="${uid}_party" class="inp" placeholder="VD: Thông/Kho"></div>
     <div>${lab('Tình trạng vào')}${statusSelect(uid,'statusIn')}</div>
@@ -1619,7 +1626,7 @@ function confirmIn(uid){
     S.vehicles[id]={key:id,plate:isPlate(id)?id:'',vin:isPlate(id)?'':(entered?id:''),model:g('model')?g('model').value:'',color:g('color')?g('color').value.trim():''};
     v=S.vehicles[id];
   }
-  S.visits.push({id:nextId(),key:v.key,inDate:date,pos,party,statusIn:st,noteIn:note,done:false,outDate:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
+  S.visits.push({id:nextId(),key:v.key,inDate:date,inTime:g('time')?.value||clockNow(),pos,party,statusIn:st,noteIn:note,done:false,outDate:null,outTime:null,statusOut:'',receiver:'',noteOut:'',created:Date.now()});
   removePendingByKey('import',v.key);
   save();
   closeActionPanel();
@@ -1644,7 +1651,7 @@ function confirmQuickOut(uid,st){
   const date=todayISO();
   if(isValidInDate(a.inDate)&&date<a.inDate){toast('Ngày xuất không được trước ngày nhập');return;}
   const recv=(document.getElementById(uid+'_recv')||{value:''}).value.trim();
-  Object.assign(a,{done:true,outDate:date,statusOut:st||'',receiver:recv,noteOut:''});
+  Object.assign(a,{done:true,outDate:date,outTime:clockNow(),statusOut:st||'',receiver:recv,noteOut:''});
   removePendingByKey('export',f.key);
   save();
   closeActionPanel();
@@ -1660,6 +1667,7 @@ function startExport(id,receiver){
   <div class="mt-3 rounded-xl overflow-hidden border border-blue-100" id="${uid}_wrap">
    <div class="bg-white p-3 grid sm:grid-cols-2 gap-3">
     <div>${lab('Ngày xuất')}<input type="date" id="${uid}_date" class="inp" value="${todayISO()}"></div>
+    <div>${lab('Giờ ra')}<input type="time" id="${uid}_time" class="inp" value="${clockNow()}"></div>
     <div>${lab('Tình trạng ra')}${statusSelect(uid,'statusOut')}</div>
     <div class="sm:col-span-2">${lab('Người lấy xe ra bãi')}<input id="${uid}_party" class="inp" placeholder="VD: Nguyễn Văn A / GSM" value="${esc(receiver||'')}"></div>
     <div class="sm:col-span-2">${lab('Ghi chú')}<textarea id="${uid}_note" rows="2" class="inp"></textarea></div>
@@ -1673,7 +1681,7 @@ function confirmOut(uid){
   const date=g('date').value||todayISO(),st=g('status').value||'';
   const a=activeOf(f.key);if(!a){toast('Xe không còn trong bãi');return;}
   if(isValidInDate(a.inDate)&&date<a.inDate){toast('Ngày xuất không được trước ngày nhập');return;}
-  Object.assign(a,{done:true,outDate:date,statusOut:st,receiver:g('party').value.trim(),noteOut:g('note').value.trim()});
+  Object.assign(a,{done:true,outDate:date,outTime:g('time')?.value||clockNow(),statusOut:st,receiver:g('party').value.trim(),noteOut:g('note').value.trim()});
   removePendingByKey('export',f.key);
   save();
   closeActionPanel();
@@ -1700,7 +1708,12 @@ function renderDash(){
   if(selectedWaitId && !waitList.some(v=>v.id===selectedWaitId)) selectedWaitId=null;
   const selObj=selectedWaitId ? waitList.find(v=>v.id===selectedWaitId) : null;
 
-  let h=`<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
+  let h=`<div class="card p-3 mb-3">
+    <div class="font-bold text-sm text-navy mb-2">🔎 Tìm xe trên sơ đồ</div>
+    <div class="flex gap-2"><input id="diagramFindInput" class="inp" placeholder="Nhập biển số / 5 số cuối / VIN"><button type="button" class="btn btn-primary" onclick="findOnDiagram()">Tìm ô</button></div>
+    <div id="diagramFindResult" class="text-xs text-slate-500 mt-2">Nhập mã xe để tô sáng đúng vị trí đang đỗ.</div>
+   </div>
+   <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
    ${[
      ['Tổng xe tồn bãi',kpi.total,'text-navy',`Biển: ${kpi.old} · VIN: ${kpi.nw}`],
      ['Vị trí đang có xe',used,'text-vf',`Còn trống ${total-used} / ${total} ô`],
@@ -1736,13 +1749,26 @@ function renderDash(){
         if(v){
           const vv=veh(v.key);
           const colorCls=isNewV(vv)?'v-vin':'v-plate';
-          h+=`<div class="cell ${colorCls}" data-pos="${p}">${esc(v.key)}</div>`;
+          h+=`<div class="cell ${colorCls}" data-pos="${p}" data-vehicle-key="${esc(v.key)}">${esc(v.key)}</div>`;
         }
         else h+=`<div class="cell empty ${selectedWaitId?'target':''}" data-pos="${p}">·</div>`;});
     }
     h+=`</div></div></div>`;
   }
   $('#dashBox').innerHTML=h+'</div>';
+}
+
+function findOnDiagram(){
+  const input=document.getElementById('diagramFindInput'),out=document.getElementById('diagramFindResult');
+  const q=cleanId(input?.value||'');document.querySelectorAll('#dashBox .cell.hl').forEach(x=>x.classList.remove('hl'));
+  if(!q){if(out)out.textContent='Nhập biển số hoặc VIN để tìm.';return;}
+  const matches=active().filter(v=>cleanId(v.key)===q || (isShortPlate(q)&&cleanId(v.key).endsWith(q)));
+  const parked=matches.filter(v=>v.pos);
+  if(!parked.length){if(out)out.textContent=matches.length?'Xe đang tồn bãi nhưng chưa được xếp ô.':'Không tìm thấy xe đang tồn bãi phù hợp.';return;}
+  if(parked.length>1){if(out)out.textContent='Có nhiều xe trùng 5 số cuối. Hãy nhập đầy đủ biển số.';return;}
+  const v=parked[0],cell=document.querySelector(`#dashBox .cell[data-pos="${CSS.escape(v.pos)}"]`);
+  if(cell){cell.classList.add('hl');cell.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});}
+  if(out)out.innerHTML=`Đang đỗ tại <b>${esc(posLabel(v.pos))}</b> · <b>${esc(v.key)}</b>`;
 }
 
 function moveVisit(id,pos){
@@ -1872,14 +1898,14 @@ function openVehicleDetail(key, focusVisitId){
         </div>
       </div>
       <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-slate-700">
-        <div>Ngày nhập: <b>${fmt(x.inDate)}</b></div>
+        <div>Ngày nhập: <b>${fmt(x.inDate)}${x.inTime?` · ${esc(x.inTime)}`:''}</b></div>
         <div>Vị trí: <b>${esc(posLabel(x.pos))}</b></div>
         <div>Tình trạng vào: <b>${esc(x.statusIn||'—')}</b></div>
         <div>Người gửi: <b>${esc(x.party||'—')}</b></div>
         ${x.noteIn?`<div class="sm:col-span-2 break-words">Ghi chú nhập: <b>${esc(x.noteIn)}</b></div>`:''}
       </div>
       ${x.done?`<div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-slate-700 pt-1.5 border-t border-slate-200">
-        <div>Ngày xuất: <b>${fmt(x.outDate)}</b></div><div>Tình trạng ra: <b>${esc(x.statusOut||'—')}</b></div>
+        <div>Ngày xuất: <b>${fmt(x.outDate)}${x.outTime?` · ${esc(x.outTime)}`:''}</b></div><div>Tình trạng ra: <b>${esc(x.statusOut||'—')}</b></div>
         <div class="sm:col-span-2 break-words">Người lấy xe: <b>${esc(x.receiver||'Chưa ghi')}</b></div>
         <div class="sm:col-span-2 break-words">Ghi chú xuất: <b>${esc(x.noteOut||'—')}</b></div>
       </div>`:''}
@@ -1909,7 +1935,7 @@ function openVehicleDetail(key, focusVisitId){
       <div class="font-bold text-green-800 mb-2">🚚 Thông tin xe ra bãi (lần gần nhất)</div>
       <div class="grid grid-cols-2 gap-x-4 gap-y-2">
         <div class="col-span-2"><div class="text-xs text-slate-500">NGƯỜI LẤY XE</div><div class="text-base font-extrabold break-words">${esc(last.receiver||'Chưa ghi')}</div></div>
-        <div><div class="text-xs text-slate-500">Ngày xuất</div><div class="font-semibold">${fmt(last.outDate)}</div></div>
+        <div><div class="text-xs text-slate-500">Ngày xuất / Giờ ra</div><div class="font-semibold">${fmt(last.outDate)}${last.outTime?` · ${esc(last.outTime)}`:''}</div></div>
         <div><div class="text-xs text-slate-500">Tình trạng ra</div><div class="font-semibold break-words">${esc(last.statusOut||'—')}</div></div>
         <div class="col-span-2"><div class="text-xs text-slate-500">Ghi chú xuất</div><div class="font-semibold whitespace-pre-wrap break-words">${esc(last.noteOut||'—')}</div></div>
       </div>
@@ -1981,11 +2007,13 @@ function editVisit(id){
    <div>${lab('Dòng xe')}<input id="e_model" class="inp" value="${esc(vv.model)}"></div>
    <div>${lab('Màu sắc')}<input id="e_color" class="inp" list="colorList" value="${esc(vv.color)}"></div>
    <div>${lab('Ngày nhập')}<input type="date" id="e_in" class="inp" value="${isValidInDate(v.inDate)?v.inDate:''}"></div>
+   <div>${lab('Giờ vào')}<input type="time" id="e_intime" class="inp" value="${esc(v.inTime||'')}"></div>
    <div>${lab('Vị trí')}<select id="e_pos" class="inp" ${v.done?'disabled':''}>${posOptions(v.pos,v.pos)}</select></div>
    <div>${lab('Người gửi')}<input id="e_party" class="inp" value="${esc(v.party)}"></div>
    <div>${lab('Tình trạng vào')}<input id="e_stin" class="inp" value="${esc(v.statusIn)}"></div>
    <div class="sm:col-span-2">${lab('Ghi chú nhập')}<textarea id="e_nin" rows="2" class="inp">${esc(v.noteIn)}</textarea></div>
    ${v.done?`<div>${lab('Ngày xuất')}<input type="date" id="e_out" class="inp" value="${v.outDate||''}"></div>
+   <div>${lab('Giờ ra')}<input type="time" id="e_outtime" class="inp" value="${esc(v.outTime||'')}"></div>
    <div>${lab('Tình trạng ra')}<input id="e_stout" class="inp" list="dl_out" value="${esc(v.statusOut)}"><datalist id="dl_out">${S.settings.statusOut.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
    <div class="sm:col-span-2">${lab('Người lấy xe ra bãi')}<input id="e_recv" class="inp" value="${esc(v.receiver)}" placeholder="Tên / Bộ phận người lấy xe"></div>
    <div class="sm:col-span-2">${lab('Ghi chú xuất')}<textarea id="e_nout" rows="2" class="inp">${esc(v.noteOut)}</textarea></div>
@@ -1996,7 +2024,8 @@ function editVisit(id){
   </div>
   <div class="flex gap-2 mt-4"><button class="btn btn-primary" onclick="saveEdit(${id})">Lưu thay đổi</button><button class="btn" onclick="closeModal()">Hủy</button></div></div>`);
 }
-async function saveEdit(id){  const v=S.visits.find(x=>x.id===id);if(!v)return;
+async function saveEdit(id){
+  const v=S.visits.find(x=>x.id===id);if(!v)return;
   const g=n=>document.getElementById('e_'+n)||{value:''};
   const oldKey=v.key;
   const newKey=cleanId(g('key').value)||oldKey;
@@ -2008,22 +2037,24 @@ async function saveEdit(id){  const v=S.visits.find(x=>x.id===id);if(!v)return;
   }
   if(newKey!==oldKey){
     const oldVeh=S.vehicles[oldKey]||{key:oldKey,plate:'',vin:'',model:'',color:''};
-    if(!S.vehicles[newKey]){
-      S.vehicles[newKey]={key:newKey,plate:isPlate(newKey)?newKey:'',vin:isPlate(newKey)?'':newKey,model:oldVeh.model||'',color:oldVeh.color||''};
-    }
+    const existingNew=S.vehicles[newKey]||{};
+    S.vehicles[newKey]={...oldVeh,...existingNew,key:newKey,plate:isPlate(newKey)?newKey:'',vin:isPlate(newKey)?'':newKey,
+      model:existingNew.model||oldVeh.model||'',color:existingNew.color||oldVeh.color||'',
+      depot:oldVeh.depot||existingNew.depot||'',cvdv:oldVeh.cvdv||existingNew.cvdv||'',
+      solution:oldVeh.solution||existingNew.solution||'',expectedCompletion:oldVeh.expectedCompletion||existingNew.expectedCompletion||''};
     S.visits.forEach(x=>{if(x.key===oldKey)x.key=newKey;});
     delete S.vehicles[oldKey];
     v.key=newKey;
   }
   const vv=S.vehicles[v.key];
   if(vv){vv.model=g('model').value.trim();vv.color=g('color').value.trim();}
-  v.inDate=g('in').value||null;v.party=g('party').value.trim();v.statusIn=g('stin').value.trim();v.noteIn=g('nin').value.trim();
+  v.inDate=g('in').value||null;v.inTime=g('intime').value||'';v.party=g('party').value.trim();v.statusIn=g('stin').value.trim();v.noteIn=g('nin').value.trim();
   if(!v.done){const p=g('pos').value;if(p&&active().some(x=>x.pos===p&&x.id!==v.id)){toast('Vị trí đã có xe');return;}v.pos=p;}
   if(clearedOut){
     const msg=restoreToYard(v);
     closeModal();save();toast(msg);openVehicleDetail(v.key,v.id);return;
   }
-  if(v.done){v.outDate=g('out').value||null;v.statusOut=g('stout').value.trim();v.receiver=g('recv').value.trim();v.noteOut=g('nout').value.trim();}
+  if(v.done){v.outDate=g('out').value||null;v.outTime=g('outtime').value||'';v.statusOut=g('stout').value.trim();v.receiver=g('recv').value.trim();v.noteOut=g('nout').value.trim();}
   closeModal();save();toast('Đã lưu thay đổi');
 }
 /* ---------- Hủy xuất bãi: xóa nội dung xuất, xe trở về tình trạng trong bãi ban đầu ---------- */
@@ -2450,7 +2481,7 @@ $('#settingsBox').addEventListener('click',async e=>{
     const valid=new Set(allPositions()),bad=active().filter(v=>v.pos&&!valid.has(v.pos)).length;
     save();toast(bad?`Đã áp dụng. ${bad} xe đang ở vị trí ngoài sơ đồ mới — hãy sửa vị trí.`:'Đã áp dụng sơ đồ mới');
   }
-  else if(a==='expJson'){const backup=JSON.parse(JSON.stringify(S));saveOrShareBlob(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'}),`bai-xe-34_${todayISO()}.json`);}
+  else if(a==='expJson'){const backup=JSON.parse(JSON.stringify(S));if(Array.isArray(backup.pendingQueue)){backup.pendingQueue=backup.pendingQueue.filter(item=>!item.photoOnly);backup.pendingQueue.forEach(item=>{delete item.photoId;delete item.needsOCR;});}saveOrShareBlob(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'}),`bai-xe-34_${todayISO()}.json`);}
   else if(a==='impJson')$('#fileJson').click();
   else if(a==='expXlsx')exportXlsx();
   else if(a==='impXlsx')$('#fileXlsx').click();
@@ -2782,7 +2813,689 @@ $('#fileOpsXlsx').onchange=async e=>{
     await save();
     toast(`Đã cập nhật ${changed} xe: DEPOT ${fieldChanges.depot}, CVDV ${fieldChanges.cvdv}, Giải pháp ${fieldChanges.solution}, Ngày dự kiến ${fieldChanges.expected}.`);
   }catch(err){console.error('Excel header-based import:',err);toast('Không thể cập nhật Excel: '+(err.message||err));}
-};/* ================== KHỞI ĐỘNG ================== */
+};
+/* ===== ANPR-VN engine: offline, extracted from doc-bien-so.html ===== */
+function createANPR() {
+  'use strict';
+
+  /* ---------- 1. Mẫu ký tự: vẽ từ nét (toạ độ rộng 0..10, cao 0..18) ---------- */
+  const arc = (cx, cy, rx, ry, a0, a1, n = 10) => {
+    const p = [];
+    for (let i = 0; i <= n; i++) {
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      p.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+    }
+    return p;
+  };
+  // Góc: 0 = phải, 90 = xuống, 180 = trái, 270 = lên
+  const oval = [].concat(arc(5, 5, 5, 5, 180, 360), arc(5, 13, 5, 5, 0, 180), [[0, 5]]);
+  // dáng DIN: cạnh thẳng, móc tròn; một số ký tự có thêm dáng thay thế
+  const six = [].concat(arc(5, 5, 5, 5, 345, 180), arc(5, 13, 5, 5, 180, 0), arc(5, 12.4, 5, 4.6, 0, -180), [[0, 12.4]]);
+  const nine = six.map(([x, y]) => [10 - x, 18 - y]);
+  const GLYPHS = {
+    '0': [oval],
+    '1': [[[0, 4.5], [4.5, 0], [4.5, 18]]],
+    '2': [[].concat(arc(5, 5, 5, 5, 180, 375), [[0, 18], [10, 18]])],
+    '3': [[].concat(arc(5, 4.5, 5, 4.5, 195, 450), [[3.5, 9]]),
+          [].concat([[3.5, 9]], arc(5, 13.5, 5, 4.5, 270, 525))],
+    '4': [[[7, 0], [0, 12.5], [10, 12.5]], [[7.5, 6], [7.5, 18]]],
+    '5': [[].concat([[9.5, 0], [0.8, 0], [0.3, 8.5]], arc(5, 12.3, 5, 5.7, 222, 505))],
+    '6': [[[8, 0], [3, 4.5], [0.6, 9], [0, 12.5]], arc(5, 12.5, 5, 5.5, 0, 360, 20)],
+    '7': [[[0, 0], [10, 0], [3.5, 18]]],
+    '8': [arc(5, 4.4, 4.4, 4.4, 0, 360, 20), arc(5, 13.4, 5, 4.6, 0, 360, 20)],
+    '9': [arc(5, 5.5, 5, 5.5, 0, 360, 20), [[10, 5.5], [9.4, 9], [7, 13.5], [2, 18]]],
+    'A': [[[0, 18], [5, 0], [10, 18]], [[1.8, 12], [8.2, 12]]],
+    'B': [[].concat([[0, 9], [0, 0]], arc(5, 4.5, 4.5, 4.5, 270, 450), [[0, 9]]),
+          [].concat([[0, 9]], arc(5.3, 13.5, 4.7, 4.5, 270, 450), [[0, 18], [0, 9]])],
+    'C': [[].concat(arc(5, 5, 5, 5, 340, 180), arc(5, 13, 5, 5, 180, 20))],
+    'D': [[].concat([[0, 0]], arc(4.5, 5.5, 5.5, 5.5, 270, 360), arc(4.5, 12.5, 5.5, 5.5, 0, 90), [[0, 18], [0, 0]])],
+    'E': [[[10, 0], [0, 0], [0, 18], [10, 18]], [[0, 9], [8, 9]]],
+    'F': [[[10, 0], [0, 0], [0, 18]], [[0, 9], [8, 9]]],
+    'G': [[].concat(arc(5, 5, 5, 5, 340, 180), arc(5, 13, 5, 5, 180, 0), [[10, 10], [5.5, 10]])],
+    'H': [[[0, 0], [0, 18]], [[10, 0], [10, 18]], [[0, 9], [10, 9]]],
+    'K': [[[0, 0], [0, 18]], [[10, 0], [0, 11.5]], [[3.5, 7.8], [10, 18]]],
+    'L': [[[0, 0], [0, 18], [10, 18]]],
+    'M': [[[0, 18], [0, 0], [5, 10], [10, 0], [10, 18]]],
+    'N': [[[0, 18], [0, 0], [10, 18], [10, 0]]],
+    'P': [[].concat([[0, 18], [0, 0]], arc(5, 5, 5, 5, 270, 450), [[0, 10]])],
+    'R': [[].concat([[0, 18], [0, 0]], arc(5, 4.8, 5, 4.8, 270, 450), [[0, 9.6]]), [[5, 9.6], [10, 18]]],
+    'S': [[].concat(arc(5, 4.5, 4.8, 4.5, 345, 90), arc(5, 13.5, 5, 4.5, 270, 525))],
+    'T': [[[0, 0], [10, 0]], [[5, 0], [5, 18]]],
+    'U': [[].concat([[0, 0]], arc(5, 13, 5, 5, 180, 0), [[10, 0]])],
+    'V': [[[0, 0], [5, 18], [10, 0]]],
+    'X': [[[0, 0], [10, 18]], [[10, 0], [0, 18]]],
+    'Y': [[[0, 0], [5, 9], [10, 0]], [[5, 9], [5, 18]]],
+    'Z': [[[0, 0], [10, 0], [0, 18], [10, 18]]],
+  };
+  const ALT = {
+    '4': [[[[6, 0], [0, 13], [10, 13]], [[7.5, 8], [7.5, 18]]]],
+    '6': [[six]],
+    '7': [[[[0, 3], [0, 0], [10, 0], [3, 18]]]],
+    '9': [[nine]],
+  };
+  const DIGITS = '0123456789';
+  const LETTERS = 'ABCDEFGHKLMNPRSTUVXYZ';
+
+  const GW = 16, GH = 28;
+
+  // Thu/phóng một mặt nạ nhị phân (trong khung bao) về lưới GW x GH, lấy trung bình diện tích
+  function toGrid(mask, mw, x0, y0, w, h) {
+    const g = new Float32Array(GW * GH);
+    const S = 3;
+    for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+      let s = 0;
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+        const x = x0 + Math.min(w - 1, ((gx + (i + .5) / S) * w / GW) | 0);
+        const y = y0 + Math.min(h - 1, ((gy + (j + .5) / S) * h / GH) | 0);
+        s += mask[y * mw + x];
+      }
+      g[gy * GW + gx] = s / (S * S);
+    }
+    return g;
+  }
+  function normalize(g) {
+    let m = 0; for (const v of g) m += v; m /= g.length;
+    let n = 0; const o = new Float32Array(g.length);
+    for (let i = 0; i < g.length; i++) { o[i] = g[i] - m; n += o[i] * o[i]; }
+    n = Math.sqrt(n) || 1;
+    for (let i = 0; i < g.length; i++) o[i] /= n;
+    return o;
+  }
+  // Đếm lỗ kín trong ký tự (0,6,9 có 1 lỗ; 8,B có 2)
+  function countHoles(g) {
+    const W = GW + 2, H = GH + 2, seen = new Uint8Array(W * H);
+    const ink = (x, y) => x > 0 && y > 0 && x <= GW && y <= GH && g[(y - 1) * GW + x - 1] > .5;
+    const flood = (sx, sy) => {
+      const st = [sx, sy]; seen[sy * W + sx] = 1; let n = 0;
+      while (st.length) {
+        const y = st.pop(), x = st.pop(); n++;
+        for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+          if (a < 0 || b < 0 || a >= W || b >= H || seen[b * W + a] || ink(a, b)) continue;
+          seen[b * W + a] = 1; st.push(a, b);
+        }
+      }
+      return n;
+    };
+    flood(0, 0);
+    let holes = 0;
+    for (let y = 1; y <= GH; y++) for (let x = 1; x <= GW; x++)
+      if (!seen[y * W + x] && !ink(x, y) && flood(x, y) >= 5) holes++;
+    return holes;
+  }
+
+  function renderTemplate(strokes, stroke, widthRatio) {
+    const H = 72, t = stroke * H, r = t / 2;
+    const inner = H - t, wInner = Math.max(1, widthRatio * H - t);
+    const W = Math.ceil(widthRatio * H) + 4;
+    const segs = [];
+    for (const line of strokes) for (let i = 1; i < line.length; i++) {
+      const f = p => [2 + r + p[0] / 10 * wInner, r + p[1] / 18 * inner];
+      segs.push([f(line[i - 1]), f(line[i])]);
+    }
+    const mask = new Uint8Array(W * H);
+    let x0 = W, x1 = 0, y0 = H, y1 = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      for (const [a, b] of segs) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+        let u = L ? ((x + .5 - a[0]) * dx + (y + .5 - a[1]) * dy) / L : 0;
+        u = u < 0 ? 0 : u > 1 ? 1 : u;
+        if (Math.hypot(x + .5 - a[0] - u * dx, y + .5 - a[1] - u * dy) <= r) {
+          mask[y * W + x] = 1;
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          break;
+        }
+      }
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    const g = toGrid(mask, W, x0, y0, w, h);
+    return { v: normalize(g), aspect: w / h, holes: countHoles(g) };
+  }
+
+  const TEMPLATES = [];
+  for (const ch in GLYPHS)
+    for (const shape of [GLYPHS[ch], ...(ALT[ch] || [])])
+    for (const stroke of [.12, .155, .19])
+      for (const wr of [.40, .48, .56]) {
+        const ratio = ch === '1' ? wr * .62 : (ch === 'M' ? wr * 1.12 : wr);
+        TEMPLATES.push(Object.assign({ ch }, renderTemplate(shape, stroke, ratio)));
+      }
+
+  // Điểm của từng ký tự với một hình cắt: tương quan chuẩn hoá, phạt lệch tỉ lệ và số lỗ
+  function classify(grid, aspect) {
+    const v = normalize(grid), holes = countHoles(grid), best = {};
+    for (const t of TEMPLATES) {
+      let c = 0;
+      for (let i = 0; i < v.length; i++) c += v[i] * t.v[i];
+      c -= .13 * Math.min(1.2, Math.abs(Math.log(aspect / t.aspect)));
+      c -= .05 * Math.min(2, Math.abs(holes - t.holes));
+      if (!(t.ch in best) || c > best[t.ch]) best[t.ch] = c;
+    }
+    // "1" thật rất hẹp: tương quan lưới kém tin cậy nên xét thêm tỉ lệ khung
+    if (aspect > .17 && aspect < .3) best['1'] = Math.max(best['1'], .7);
+    return best;
+  }
+
+  /* ---------- 2. Xử lý ảnh cơ bản ---------- */
+  function toGray(img) {
+    const { data, width: w, height: h } = img, g = new Uint8Array(w * h);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4)
+      g[i] = (data[j] * 77 + data[j + 1] * 150 + data[j + 2] * 29) >> 8;
+    return { g, w, h };
+  }
+  function resize(src, scale) {
+    const w = Math.max(1, Math.round(src.w * scale)), h = Math.max(1, Math.round(src.h * scale));
+    const g = new Uint8Array(w * h);
+    const n = scale < 1 ? Math.ceil(1 / scale) : 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++)
+        s += sample(src, (x + (i + .5) / n) / scale - .5, (y + (j + .5) / n) / scale - .5);
+      g[y * w + x] = s / (n * n);
+    }
+    return { g, w, h };
+  }
+  function sample(im, x, y) {
+    x = x < 0 ? 0 : x > im.w - 1 ? im.w - 1 : x;
+    y = y < 0 ? 0 : y > im.h - 1 ? im.h - 1 : y;
+    const x0 = x | 0, y0 = y | 0, x1 = Math.min(im.w - 1, x0 + 1), y1 = Math.min(im.h - 1, y0 + 1);
+    const fx = x - x0, fy = y - y0, g = im.g, w = im.w;
+    return (g[y0 * w + x0] * (1 - fx) + g[y0 * w + x1] * fx) * (1 - fy) +
+           (g[y1 * w + x0] * (1 - fx) + g[y1 * w + x1] * fx) * fy;
+  }
+  function integral(im) {
+    const { g, w, h } = im, I = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) {
+        row += g[y * w + x];
+        I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row;
+      }
+    }
+    return I;
+  }
+  // Ngưỡng thích nghi: điểm "mực" là điểm tối hơn trung bình lân cận
+  function adaptive(im, I, radius, k) {
+    const { g, w, h } = im, out = new Uint8Array(w * h), W = w + 1;
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - radius), y1 = Math.min(h, y + radius + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - radius), x1 = Math.min(w, x + radius + 1);
+        const m = (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / ((x1 - x0) * (y1 - y0));
+        out[y * w + x] = g[y * w + x] < m * (1 - k) - 3 ? 1 : 0;
+      }
+    }
+    return out;
+  }
+  // Hình thái học 3x3: grow=true là giãn mực, false là co mực
+  function morph(m, w, h, grow) {
+    const o = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = grow ? 0 : 1;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const a = x + dx, b = y + dy, q = a >= 0 && b >= 0 && a < w && b < h ? m[b * w + a] : 0;
+        v = grow ? v | q : v & q;
+      }
+      o[y * w + x] = v;
+    }
+    return o;
+  }
+  // Gán nhãn vùng liên thông (8 hướng)
+  function components(mask, w, h) {
+    const lab = new Int32Array(w * h), comps = [], st = new Int32Array(w * h);
+    for (let p = 0; p < mask.length; p++) {
+      if (!mask[p] || lab[p]) continue;
+      const id = comps.length + 1;
+      let n = 0, top = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      st[top++] = p; lab[p] = id;
+      while (top) {
+        const q = st[--top], x = q % w, y = (q / w) | 0; n++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const a = x + dx, b = y + dy;
+          if (a < 0 || b < 0 || a >= w || b >= h) continue;
+          const r = b * w + a;
+          if (mask[r] && !lab[r]) { lab[r] = id; st[top++] = r; }
+        }
+      }
+      comps.push({ id, n, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
+    }
+    return { lab, comps };
+  }
+
+  /* ---------- 3. Định vị: tìm các hàng ký tự có kích thước đều nhau ---------- */
+  function findRows(comps, W, H) {
+    const cs = comps.filter(c => c.h >= 11 && c.h <= H * .7 && c.w >= 2 && c.w <= c.h * 1.05 &&
+      c.n >= .14 * c.w * c.h && c.n <= .95 * c.w * c.h).sort((a, b) => a.cx - b.cx);
+    const next = new Array(cs.length).fill(-1), hasPrev = new Uint8Array(cs.length);
+    for (let i = 0; i < cs.length; i++) {
+      const a = cs[i]; let bd = 1e9;
+      for (let j = i + 1; j < cs.length; j++) {
+        const b = cs[j], dx = b.cx - a.cx;
+        if (dx > a.h * 1.5) break;
+        const r = b.h / a.h, gap = b.x - (a.x + a.w);
+        if (r < .78 || r > 1.28 || gap < -.15 * a.h || gap > .85 * a.h) continue;
+        const dy = Math.abs(b.cy - a.cy);
+        if (dy > .33 * a.h) continue;
+        const d = dx + 2 * dy;
+        if (d < bd) { bd = d; next[i] = j; }
+      }
+      if (next[i] >= 0) hasPrev[next[i]] = 1;
+    }
+    const rows = [];
+    for (let i = 0; i < cs.length; i++) {
+      if (hasPrev[i]) continue;
+      const chain = [];
+      for (let j = i; j >= 0; j = next[j]) chain.push(cs[j]);
+      if (chain.length < 3 || chain.length > 14) continue;
+      rows.push(describeRow(chain));
+    }
+    return rows;
+  }
+  function describeRow(chars) {
+    const n = chars.length;
+    const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+    const slopes = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
+      slopes.push((chars[j].y + chars[j].h - chars[i].y - chars[i].h) / (chars[j].cx - chars[i].cx || 1));
+    return {
+      chars, n, h: med(chars.map(c => c.h)), slope: med(slopes),
+      x0: Math.min(...chars.map(c => c.x)), x1: Math.max(...chars.map(c => c.x + c.w)),
+      y0: Math.min(...chars.map(c => c.y)), y1: Math.max(...chars.map(c => c.y + c.h)),
+      cx: chars.reduce((s, c) => s + c.cx, 0) / n, cy: chars.reduce((s, c) => s + c.cy, 0) / n,
+    };
+  }
+  function candidates(rows) {
+    const out = [];
+    const box = rs => ({
+      x0: Math.min(...rs.map(r => r.x0)), x1: Math.max(...rs.map(r => r.x1)),
+      y0: Math.min(...rs.map(r => r.y0)), y1: Math.max(...rs.map(r => r.y1)),
+    });
+    for (const b of rows) {
+      if (b.n >= 6) out.push({ ...box([b]), h: b.h, slope: b.slope, lines: 1 });
+      if (b.n < 3 || b.n > 8) continue;
+      // hàng trên của biển hai dòng nằm ngay phía trên hàng dưới
+      let found = false;
+      for (const t of rows) {
+        if (t === b || t.n > 7) continue;
+        const r = t.h / b.h, dy = b.cy - t.cy;
+        if (r < .72 || r > 1.35 || dy < .85 * b.h || dy > 1.9 * b.h) continue;
+        if (Math.abs(t.cx - b.cx) > 1.3 * b.h) continue;
+        out.push({ ...box([t, b]), h: (t.h + b.h) / 2, slope: b.slope, lines: 2 });
+        found = true;
+      }
+      // hàng trên không tách được: đoán vùng phía trên rồi đọc lại
+      if (!found && b.n >= 4 && b.n <= 6)
+        out.push({ x0: b.x0, x1: b.x1, y0: b.y0 - 1.3 * b.h, y1: b.y1, h: b.h, slope: b.slope, lines: 2 });
+    }
+    return out;
+  }
+
+  /* ---------- 4. Đọc lại từng vùng: nắn nghiêng, nhị phân hoá, tách và so mẫu ---------- */
+  const CH = 56; // chiều cao ký tự sau khi chuẩn hoá
+
+  function rectify(im, c, shear) {
+    const s = CH / c.h, ang = Math.atan(c.slope), co = Math.cos(ang), si = Math.sin(ang);
+    const mx = (c.x0 + c.x1) / 2, my = (c.y0 + c.y1) / 2;
+    const bw = (c.x1 - c.x0), bh = (c.y1 - c.y0) - Math.abs(c.slope) * bw * .8;
+    const rw = Math.round((bw / co + 1.1 * c.h) * s);
+    const rh = Math.round((Math.max(bh, c.lines === 2 ? 2.15 * c.h : c.h) + .5 * c.h) * s);
+    if (rw < 20 || rw > 1400 || rh > 600) return null;
+    const g = new Uint8Array(rw * rh);
+    const back = (u, v) => {
+      const dv = (v - rh / 2) / s, du = (u - rw / 2) / s - shear * dv;
+      return [mx + du * co - dv * si, my + du * si + dv * co];
+    };
+    for (let v = 0; v < rh; v++) for (let u = 0; u < rw; u++) {
+      const [x, y] = back(u, v);
+      g[v * rw + u] = sample(im, x, y);
+    }
+    return { g, w: rw, h: rh, back };
+  }
+
+  // Tách các hàng ký tự trong vùng đã nắn
+  function segment(mask, w, h) {
+    const { lab, comps } = components(mask, w, h);
+    // ghép lại ký tự bị đứt ngang (loá, đinh vít): hai mảnh chồng cột, xếp sát nhau theo chiều dọc
+    const small = comps.filter(c => c.h >= .2 * CH && c.h < .8 * CH && c.w >= .13 * CH && c.w <= CH).sort((a, b) => a.y - b.y);
+    for (const a of small) for (const b of small) {
+      if (a === b || a.dead || b.dead) continue;
+      const ov = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), gap = b.y - (a.y + a.h);
+      const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x + a.w, b.x + b.w), hh = b.y + b.h - a.y;
+      if (b.y <= a.y || ov < .6 * Math.min(a.w, b.w) || gap > .1 * CH || hh > 1.15 * CH || hh < .8 * CH || x1 - x0 > .8 * CH) continue;
+      for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (lab[y * w + x] === b.id) lab[y * w + x] = a.id;
+      Object.assign(a, { n: a.n + b.n, x: x0, w: x1 - x0, h: hh, cx: (x0 + x1 - 1) / 2, cy: a.y + (hh - 1) / 2 });
+      b.dead = true;
+    }
+    let cs = comps.filter(c => !c.dead).filter(c => c.h >= .66 * CH && c.h <= 1.3 * CH && c.w >= .13 * CH && c.w <= 2.2 * CH &&
+      c.n >= .12 * c.w * c.h && !(c.w < .75 * CH && c.n > .93 * c.w * c.h && c.w > .3 * CH));
+    // tách ký tự dính nhau tại cột ít mực nhất
+    const parts = [];
+    for (const c of cs) {
+      const k = c.w > .86 * c.h ? Math.max(2, Math.round(c.w / (.55 * c.h))) : 1;
+      if (k === 1) { parts.push(c); continue; }
+      let px = c.x;
+      for (let i = 1; i <= k; i++) {
+        let cut = c.x + c.w;
+        if (i < k) {
+          const mid = c.x + Math.round(i * c.w / k), d = Math.round(c.w / k * .28);
+          let bv = 1e9;
+          for (let x = mid - d; x <= mid + d; x++) {
+            let v = 0;
+            for (let y = c.y; y < c.y + c.h; y++) v += lab[y * w + x] === c.id;
+            if (v < bv) { bv = v; cut = x; }
+          }
+        }
+        let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, n = 0;
+        for (let y = c.y; y < c.y + c.h; y++) for (let x = px; x < cut; x++) if (lab[y * w + x] === c.id) {
+          n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        }
+        if (n && y1 - y0 + 1 >= .66 * CH)
+          parts.push({ id: c.id, n, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
+        px = cut;
+      }
+    }
+    // gom theo toạ độ dọc
+    parts.sort((a, b) => a.cy - b.cy);
+    const rows = [];
+    for (const p of parts) {
+      const r = rows.find(r => Math.abs(r.cy - p.cy) < .45 * CH);
+      if (r) { r.chars.push(p); r.cy += (p.cy - r.cy) / r.chars.length; }
+      else rows.push({ cy: p.cy, chars: [p] });
+    }
+    for (const r of rows) {
+      r.chars.sort((a, b) => a.cx - b.cx);
+      const hs = r.chars.map(c => c.h).sort((a, b) => a - b), m = hs[hs.length >> 1];
+      r.chars = r.chars.filter(c => c.h > .82 * m && c.h < 1.18 * m);
+      for (const c of r.chars) {
+        const crop = new Uint8Array(c.w * c.h);
+        for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++)
+          crop[y * c.w + x] = lab[(c.y + y) * w + c.x + x] === c.id ? 1 : 0;
+        c.grid = toGrid(crop, c.w, 0, 0, c.w, c.h);
+        c.scores = classify(c.grid, c.w / c.h);
+      }
+    }
+    return rows.filter(r => r.chars.length >= 2);
+  }
+
+  // Khớp một dãy ký tự với khuôn: D = số, L = chữ, A = chữ hoặc số
+  function fit(chars, pattern) {
+    const n = pattern.length;
+    if (chars.length < n) return null;
+    let best = null;
+    for (let s = 0; s + n <= chars.length; s++) {
+      let text = '', sum = 0; const sc = [];
+      for (let i = 0; i < n; i++) {
+        const set = pattern[i] === 'D' ? DIGITS : pattern[i] === 'L' ? LETTERS : DIGITS + LETTERS;
+        let b = -9, bc = '?';
+        const scores = chars[s + i].scores;
+        for (const ch of set) {
+          // ở vị trí "A" ưu tiên nhẹ chữ số vì phổ biến hơn
+          const v = scores[ch] - (pattern[i] === 'A' && ch > '9' ? .03 : 0);
+          if (v > b) { b = v; bc = ch; }
+        }
+        text += bc; sum += b; sc.push(b);
+      }
+      let gaps = 0; // khoảng trống bất thường giữa hai ký tự liền nhau
+      for (let i = 1; i < n; i++) {
+        const a = chars[s + i - 1], b = chars[s + i];
+        if (b.x - a.x - a.w > .95 * CH) gaps++;
+      }
+      const score = sum / n - .02 * (chars.length - n) - .04 * gaps;
+      if (!best || score > best.score) best = { text, score, sc, used: chars.slice(s, s + n) };
+    }
+    return best;
+  }
+  const better = (a, b) => (!b || (a && a.rank > b.rank)) ? a : b;
+
+  function decode(rows) {
+    let best = null;
+    const mk = (parts, lines) => {
+      const sc = [].concat(...parts.map(p => p.sc));
+      const mean = sc.reduce((a, b) => a + b, 0) / sc.length;
+      const extra = parts.reduce((s, p) => s + (p.extra || 0), 0);
+      const score = mean - .02 * extra;
+      // ưu tiên chuỗi dài hơn khi điểm gần bằng nhau
+      return { lines, text: parts.map(p => p.text), score, min: Math.min(...sc), sc,
+        used: parts.map(p => p.used), rank: score + .03 * sc.length };
+    };
+    const tryFit = (row, pats) => pats.map(p => {
+      const f = fit(row.chars, p);
+      if (f) f.extra = row.chars.length - p.length;
+      return f;
+    }).filter(Boolean);
+    for (const r of rows)
+      for (const f of tryFit(r, ['DDLDDDD', 'DDLDDDDD', 'DDLLDDDDD'])) best = better(mk([f], 1), best);
+    for (let i = 0; i < rows.length; i++) for (let j = 0; j < rows.length; j++) {
+      const t = rows[i], b = rows[j];
+      if (b.cy - t.cy < .8 * CH || b.cy - t.cy > 2 * CH) continue;
+      for (const ft of tryFit(t, ['DDL', 'DDLA']))
+        for (const fb of tryFit(b, ['DDDD', 'DDDDD'])) best = better(mk([ft, fb], 2), best);
+    }
+    return best;
+  }
+
+  // Độ nghiêng của nét đứng: chọn độ trượt làm hình chiếu theo cột "nhọn" nhất
+  function slant(mask, w, h, used) {
+    let bestM = 0, bv = -1;
+    for (let m = -.35; m <= .351; m += .025) {
+      let v = 0;
+      for (const row of used) for (const c of row) {
+        const hist = new Float32Array(c.w + 60);
+        for (let y = c.y; y < c.y + c.h; y++) for (let x = c.x; x < c.x + c.w; x++)
+          if (mask[y * w + x]) hist[Math.round(x - c.x + m * (y - c.cy)) + 30]++;
+        for (const n of hist) v += n * n;
+      }
+      v *= 1 - .08 * Math.abs(m); // hơi ưu tiên không trượt
+      if (v > bv) { bv = v; bestM = m; }
+    }
+    return bestM;
+  }
+
+  function readCandidate(im, c) {
+    let best = null;
+    const all = [];
+    const run = (shear, k, rad, op = 0) => {
+      const r = rectify(im, c, shear);
+      if (!r) return;
+      let mask = adaptive(r, integral(r), Math.round(CH * rad), k);
+      // op < 0: mở (cắt nối mảnh, bụi dính); op > 0: đóng (vá nét đứt do loá)
+      for (let i = 0; i < Math.abs(op); i++) mask = morph(mask, r.w, r.h, op > 0);
+      for (let i = 0; i < Math.abs(op); i++) mask = morph(mask, r.w, r.h, op < 0);
+      const d = decode(segment(mask, r.w, r.h));
+      if (d) {
+        Object.assign(d, { back: r.back, shear, k, rad, op, mask, mw: r.w, mh: r.h });
+        best = better(d, best);
+        all.push(d);
+      }
+    };
+    run(0, .12, .55);
+    if (!best || best.score < .35) return best;
+    for (const [k, rad] of [[.06, .55], [.2, .55], [.1, .3], [.22, .3]]) run(0, k, rad);
+    for (const op of [-1, 1, -2]) run(0, best.k, best.rad, op);
+    const b = best, m = slant(b.mask, b.mw, b.mh, b.used);
+    if (Math.abs(m) >= .04) {
+      // đã đo được độ nghiêng thì chỉ so các kết quả đã nắn quanh giá trị đó
+      const flat = best; best = null;
+      for (const sh of [m, m * .6]) { run(b.shear + sh, b.k, b.rad, b.op); run(b.shear + sh, .12, .55); }
+      if (!best || (Math.abs(m) < .1 && flat.rank > best.rank) || flat.rank > best.rank + .03) best = flat;
+    }
+    return vote(best, all);
+  }
+
+  // Bỏ phiếu từng vị trí giữa các lần đọc cùng độ dài và điểm gần bằng lần tốt nhất
+  function vote(best, all) {
+    const shape = d => d.text.map(t => t.length).join();
+    const peers = all.filter(d => shape(d) === shape(best) && d.score > best.score - .07 &&
+      Math.abs(d.shear - best.shear) < .07); // chỉ so các lần đọc có cùng độ nắn nghiêng
+    let i = 0, agree = 1;
+    best.text = best.text.map((t, row) => [...t].map((own, j) => {
+      const tally = {};
+      for (const d of peers) {
+        const k = d === best ? 1 : .9, ch = d.text[row][j];
+        tally[ch] = (tally[ch] || 0) + k * Math.exp(9 * (d.sc[i] - best.sc[i]));
+      }
+      const win = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
+      const total = Object.values(tally).reduce((a, b) => a + b, 0);
+      agree = Math.min(agree, tally[win] / total);
+      i++;
+      return win;
+    }).join(''));
+    best.agree = peers.length > 1 ? agree : 0;
+    return best;
+  }
+
+  function overlap(a, b) {
+    const x = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0));
+    const y = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    return x * y / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0));
+  }
+
+  /* ---------- 5. Toàn bộ quy trình ---------- */
+  function read(img, opt = {}) {
+    const t0 = Date.now();
+    const o = Object.assign({ minScore: .56, maxSide: 1920, inverted: false }, opt);
+    const full = toGray(img);
+    const long = Math.max(full.w, full.h);
+    const scale = long > o.maxSide ? o.maxSide / long : long < 700 ? Math.min(3, 900 / long) : 1;
+    const base = scale === 1 ? full : resize(full, scale);
+    const images = [base];
+    if (o.inverted) images.push({ g: base.g.map(v => 255 - v), w: base.w, h: base.h }); // biển chữ trắng
+
+    const found = [];
+    images.forEach((im, inv) => {
+      const I = integral(im), L = Math.max(im.w, im.h);
+      let cands = [];
+      for (const [rf, k] of [[.008, .1], [.018, .15], [.045, .15], [.045, .3]]) {
+        const mask = adaptive(im, I, Math.max(7, Math.round(L * rf)), k);
+        const { comps } = components(mask, im.w, im.h);
+        cands.push(...candidates(findRows(comps, im.w, im.h)));
+      }
+      // bỏ ứng viên gần như trùng nhau
+      const uniq = [];
+      for (const c of cands) {
+        if (!uniq.some(u => u.lines === c.lines && Math.abs(u.x0 - c.x0) < .25 * c.h && Math.abs(u.x1 - c.x1) < .25 * c.h &&
+          Math.abs(u.y0 - c.y0) < .25 * c.h && Math.abs(u.y1 - c.y1) < .25 * c.h)) uniq.push(c);
+      }
+      uniq.sort((a, b) => b.h - a.h);
+      for (const c of uniq.slice(0, 160)) {
+        const d = readCandidate(im, c);
+        if (!d || d.score < o.minScore || d.min < .3) continue;
+        const pts = [].concat(...d.used).flatMap(ch => [[ch.x, ch.y], [ch.x + ch.w, ch.y],
+          [ch.x + ch.w, ch.y + ch.h], [ch.x, ch.y + ch.h]]).map(p => d.back(p[0], p[1]));
+        const xs = pts.map(p => p[0] / scale), ys = pts.map(p => p[1] / scale);
+        found.push({
+          x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys),
+          lines: d.lines, parts: d.text, text: d.text.join(''), score: d.score, min: d.min,
+          charScores: d.sc, agree: d.agree, rank: d.rank, inverted: !!inv,
+        });
+      }
+    });
+    found.sort((a, b) => b.rank - a.rank);
+    const plates = [];
+    for (const p of found) if (!plates.some(q => overlap(p, q) > .25)) plates.push(p);
+    for (const p of plates) {
+      p.label = format(p.parts);
+      p.sure = p.score >= .68 && p.min >= .52;
+    }
+    plates.sort((a, b) => b.score - a.score);
+    return { plates, ms: Date.now() - t0 };
+  }
+
+  function format(parts) {
+    const num = s => s.length === 5 ? s.slice(0, 3) + '.' + s.slice(3) : s;
+    if (parts.length === 2) return parts[0].slice(0, 2) + '-' + parts[0].slice(2) + ' ' + num(parts[1]);
+    const m = parts[0].match(/^(\d\d[A-Z]{1,2})(\d+)$/);
+    return m ? m[1] + '-' + num(m[2]) : parts[0];
+  }
+
+  return { read };
+}
+window.ANPR_VN=createANPR();
+
+let pendingOCRItemId='';
+let plateOCRMode='immediate';
+function openAiCameraModal(){
+  pendingPhotoTargetType=(ACTIVE_CHAT_THREAD==='export')?'export':'import';
+  pendingOCRItemId='';
+  showModal(`<div class="p-4 space-y-3">
+    <div class="flex items-center justify-between"><div><h3 class="text-base font-extrabold">📷 Chụp ảnh & đọc biển số</h3><p class="text-xs text-slate-500">Dùng cùng một công cụ cho ảnh chụp mới và ảnh trong danh sách chờ. OCR chạy offline trên thiết bị.</p></div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="grid grid-cols-2 gap-2">
+      <button class="btn btn-primary py-3" onclick="selectPlateCapture('immediate','camera')">📸 Chụp & đọc ngay</button>
+      <button class="btn py-3" onclick="selectPlateCapture('queue','camera')">🕒 Chụp lưu danh sách chờ</button>
+      <button class="btn py-3" onclick="selectPlateCapture('immediate','gallery')">🖼️ Chọn ảnh & đọc ngay</button>
+      <button class="btn py-3" onclick="selectPlateCapture('queue','gallery')">📥 Chọn ảnh lưu danh sách chờ</button>
+    </div>
+    
+    <label class="flex items-center gap-2 text-xs text-slate-600"><input id="plateInvert" type="checkbox"> Tìm cả biển chữ trắng (biển xanh/đỏ)</label>
+    <div id="plateOcrStatus" class="text-sm text-slate-500">Chọn cách chụp hoặc chọn ảnh ở trên.</div><div id="plateOcrResults" class="space-y-2"></div>
+    <input id="plateCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePlateImage(this)">
+    <input id="plateGalleryInput" type="file" accept="image/*" class="hidden" onchange="handlePlateImage(this)">
+  </div>`);
+}
+function selectPlateCapture(mode,source){
+  plateOCRMode=mode;pendingOCRItemId='';
+  const el=document.getElementById(source==='camera'?'plateCameraInput':'plateGalleryInput');
+  if(el)el.click();
+}
+async function handlePlateImage(input){
+  const file=input.files&&input.files[0];input.value='';if(!file)return;
+  if(plateOCRMode==='queue'){
+    try{
+      const photo=await compressImageForLocal(file);
+      const photoId='plate_tmp_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+      await putLocalPhoto(photoId,{...photo,createdAt:Date.now(),name:`BX34_ANH_CHO_DOC_${todayISO()}.jpg`});
+      const now=new Date(),type=pendingPhotoTargetType;
+      S.pendingQueue=Array.isArray(S.pendingQueue)?S.pendingQueue:[];
+      const item={id:'pq_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),type,code:'',note:'',time:`${p2(now.getHours())}:${p2(now.getMinutes())}`,photoId,photoOnly:true,needsOCR:true};
+      S.pendingQueue.unshift(item);save();
+      closeModal();switchChatThread(type);toast('Đã lưu ảnh chụp vào danh sách chờ. Có thể đọc biển số sau.');
+    }catch(e){console.error(e);toast('Không lưu được ảnh tạm: '+(e.message||''));}
+    return;
+  }
+  await runPlateOCRFile(file,'immediate','');
+}
+async function recognizePendingPhoto(id){
+  const item=(S.pendingQueue||[]).find(x=>x.id===id);if(!item?.photoId){toast('Không tìm thấy ảnh chờ đọc.');return;}
+  const photo=LOCAL_PHOTOS_CACHE[item.photoId]||(await getLocalPhotos())[item.photoId];
+  if(!photo?.dataUrl){toast('Ảnh không còn trong bộ nhớ thiết bị.');return;}
+  pendingPhotoTargetType=item.type;pendingOCRItemId=id;plateOCRMode='deferred';
+  showModal(`<div class="p-4 space-y-3"><div class="flex items-center justify-between"><b>🔎 Đọc biển số từ ảnh chờ</b><button class="btn btn-sm" onclick="closeModal()">✕</button></div><img src="${photo.dataUrl}" class="w-full max-h-56 object-contain rounded-lg bg-slate-900"><label class="flex items-center gap-2 text-xs"><input id="plateInvert" type="checkbox"> Tìm cả biển chữ trắng (biển xanh/đỏ)</label><div id="plateOcrStatus" class="text-sm text-slate-500">Đang nhận diện ảnh đã chụp…</div><div id="plateOcrResults" class="space-y-2"></div></div>`);
+  const blob=await (await fetch(photo.dataUrl)).blob();
+  await runPlateOCRFile(blob,'deferred',id);
+}
+async function runPlateOCRFile(file,mode,pendingId){
+  const status=document.getElementById('plateOcrStatus'),results=document.getElementById('plateOcrResults');
+  if(!status||!results)return;
+  status.textContent='Đang đọc biển số trên thiết bị…';results.innerHTML='';
+  try{
+    const bmp=await (window.createImageBitmap?createImageBitmap(file,{imageOrientation:'from-image'}):new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file);}));
+    const scale=Math.min(1,2400/Math.max(bmp.width,bmp.height)),canvas=document.createElement('canvas');
+    canvas.width=Math.round(bmp.width*scale);canvas.height=Math.round(bmp.height*scale);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+    const res=window.ANPR_VN.read(ctx.getImageData(0,0,canvas.width,canvas.height),{inverted:!!document.getElementById('plateInvert')?.checked});
+    if(!res.plates.length){status.textContent='Không nhận diện được. Hãy chụp gần hơn, tránh lóa và nghiêng.';return;}
+    status.textContent=`Đọc được ${res.plates.length} kết quả · ${res.ms} ms. Kiểm tra hoặc sửa biển số trước khi xác nhận.`;
+    res.plates.forEach(p=>{
+      const row=document.createElement('div');row.className='rounded-xl border p-3 flex flex-wrap items-center gap-2';
+      const inp=document.createElement('input');inp.className='inp font-bold flex-1';inp.value=p.label;inp.autocapitalize='characters';
+      const use=document.createElement('button');use.className='btn btn-primary';use.textContent=mode==='deferred'?'Gán vào danh sách chờ':'Dùng mã này';
+      use.onclick=()=>applyPlateOCRResult(inp.value,mode,pendingId);
+      const confidence=document.createElement('span');confidence.className='text-xs text-slate-500';confidence.textContent=`${p.sure?'Khớp cao':'Cần kiểm tra'} · ${Math.round(p.score*100)}%`;
+      row.append(inp,use,confidence);results.append(row);
+    });
+  }catch(e){console.error(e);status.textContent='Không xử lý được ảnh này. Vui lòng thử ảnh khác.';}
+}
+function applyPlateOCRResult(raw,mode,pendingId){
+  const key=cleanId(raw);if(!key){toast('Biển số trống');return;}
+  if(mode==='deferred'){
+    const item=(S.pendingQueue||[]).find(x=>x.id===pendingId);if(!item)return;
+    item.code=key;item.photoOnly=false;item.needsOCR=false;item.note=item.note||'Đã nhận diện từ ảnh chụp tạm';
+    save();const type=item.type;closeModal();switchChatThread(type);toast('Đã nhận diện và cập nhật biển số vào danh sách chờ.');return;
+  }
+  closeModal();if(pendingPhotoTargetType==='export')quickExport(key);else startImport(key);
+}
+
+/* ================== KHỞI ĐỘNG ================== */
 document.body.appendChild(colorDL);
 load().then(()=>{
   backToThreadList();
