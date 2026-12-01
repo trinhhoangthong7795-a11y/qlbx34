@@ -141,13 +141,19 @@ public class MainActivity extends Activity {
 
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                    "application/json",
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    "image/*",
-                    "application/octet-stream"
-                });
+                if (wantsImage) {
+                    // Chọn ảnh từ thư viện: chỉ hiện ảnh, cho chọn nhiều ảnh cùng lúc
+                    intent.setType("image/*");
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                } else {
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "application/json",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "application/octet-stream"
+                    });
+                }
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
                     startActivityForResult(intent, PICK_FILE);
@@ -226,8 +232,14 @@ public class MainActivity extends Activity {
         }
         if (requestCode == PICK_FILE && fileCallback != null) {
             Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                result = new Uri[]{data.getData()};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    ClipData clip = data.getClipData();
+                    result = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < result.length; i++) result[i] = clip.getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
             }
             fileCallback.onReceiveValue(result);
             fileCallback = null;
