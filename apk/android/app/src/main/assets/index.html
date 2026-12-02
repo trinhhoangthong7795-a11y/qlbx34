@@ -1051,7 +1051,7 @@ function stripPhotos(state){
   const copy=JSON.parse(JSON.stringify(state));
   if(Array.isArray(copy.pendingQueue)){
     copy.pendingQueue=copy.pendingQueue.filter(x=>x&&!x.photoOnly);
-    copy.pendingQueue.forEach(x=>{delete x.photoId;delete x.needsOCR;});
+    copy.pendingQueue.forEach(x=>{delete x.photoId;delete x.needsOCR;delete x.sug;});
   }
   return copy;
 }
@@ -1406,6 +1406,7 @@ async function deletePendingItem(id){
 function proceedPendingItem(id){
   const item=(S.pendingQueue||[]).find(x=>x.id===id);
   if(!item)return;
+  if(!item.code&&item.sug&&item.sug.code){useSuggestion(id);}
   const ctx={pendingId:id,model:item.model||''};
   if(item.type==='import'){
     if(item.code)quickImport(item.code,ctx);else openNewImportDialog('',ctx);
@@ -1432,6 +1433,7 @@ function renderPendingThreadBox(){
   if(k!=='import'&&k!=='export')return;
   const isImp=k==='import';
   const list=(S.pendingQueue||[]).filter(x=>x.type===k);
+  const unread=list.filter(x=>x.photoId&&!x.code&&!x.sug&&PHOTOS[x.photoId]).length;
 
   const introBubble=`
     <div class="zalo-msg-row">
@@ -1441,6 +1443,7 @@ function renderPendingThreadBox(){
           <b>${isImp?'📥 Nghiệp vụ Nhập xe':'📤 Nghiệp vụ Xuất xe'}</b>
           <div class="flex gap-1.5">
             <button type="button" class="btn btn-sm btn-primary" onclick="openCamera()">📷 Chụp ảnh</button>
+            ${unread?`<button type="button" id="btnReadAll" class="btn btn-sm" onclick="readAllPending()">🔎 Đọc ${unread} ảnh chờ</button>`:''}
             <button type="button" class="btn btn-sm" onclick="closeActionPanel();${isImp?'openNewImportDialog()':'openExportDialog()'}">${isImp?'＋ Form nhập':'📋 DS tồn bãi'}</button>
           </div>
         </div>
@@ -1475,6 +1478,11 @@ function renderPendingThreadBox(){
             <span class="badge ${isImp?'bg-blue-100 text-blue-800':'bg-orange-100 text-orange-800'}">Chờ ${isImp?'nhập':'xuất'}</span>
           </div>
           <div class="text-xs mt-1">${matchInfo}</div>
+          ${item.sug&&!item.code?`<div class="mt-1.5 rounded-lg border ${item.sug.sure?'border-sky-200 bg-sky-50':'border-amber-200 bg-amber-50'} p-2 text-xs">
+            <div>Máy đọc: <b class="text-sm">${esc(item.sug.code||'không thấy biển số')}</b>${item.sug.code?` · ${item.sug.sure?'khớp cao':'cần kiểm tra'}`:''}</div>
+            ${item.sug.model?`<div>Dòng xe: <b>${esc(item.sug.model)}</b>${item.sug.tier===1?' (tin cậy vừa)':''}</div>`:item.sug.alt.length?`<div>Dòng xe chưa chắc, gần giống: ${esc(item.sug.alt.join(' / '))}</div>`:''}
+            ${item.sug.code||item.sug.model?`<button type="button" class="qchip mt-1" onclick="useSuggestion('${pid}')">Dùng kết quả này</button>`:''}
+          </div>`:''}
           ${item.model?`<div class="text-xs text-slate-700 mt-0.5">Dòng xe: <b>${esc(item.model)}</b></div>`:''}
           ${photo?`<button type="button" class="block mt-2" onclick="openPendingPhoto('${pid}')" aria-label="Mở ảnh"><img src="${photo.thumb}" class="max-h-40 max-w-full rounded-lg object-contain bg-slate-100" alt="Ảnh xe đang treo" loading="lazy"></button>`:''}
           ${item.note?`<div class="text-xs text-slate-700 mt-1">📝 ${esc(item.note)}</div>`:''}
@@ -4166,6 +4174,52 @@ async function updateScanSettings(){
 }
 
 /* ---------- Màn hình xử lý một ảnh đang treo ---------- */
+async function analysePhoto(item){
+  const stored=await getPhotoBlob(item.photoId);if(!stored)throw new Error('Không thấy ảnh');
+  const bmp=await decodeImage(stored.blob),k=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+  const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0,cv.width,cv.height);
+  const engine=recognizer(),img=cx.getImageData(0,0,cv.width,cv.height);
+  let res=await engine.enqueue(()=>engine.call({op:'read',img,opt:{inverted:false}}));
+  if(!res.plates.length)res=await engine.enqueue(()=>engine.call({op:'read',img,opt:{inverted:true}}));
+  const plates=res.plates.slice().sort((a,b)=>(b.x1-b.x0)-(a.x1-a.x0)),main=plates[0];
+  const box=main?boxFromPlate(main,cv.width,cv.height):{x0:0,y0:0,x1:cv.width,y1:cv.height};
+  const w=box.x1-box.x0,h=box.y1-box.y0,kk=Math.min(1,640/Math.max(w,h)),sc=bmp.width/cv.width;
+  const c=document.createElement('canvas');c.width=Math.max(8,Math.round(w*kk));c.height=Math.max(8,Math.round(h*kk));
+  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  x.drawImage(bmp,box.x0*sc,box.y0*sc,w*sc,h*sc,0,0,c.width,c.height);
+  if(bmp.close)bmp.close();
+  const car=await engine.enqueue(()=>engine.call({op:'car',img:x.getImageData(0,0,c.width,c.height)}));
+  const code=main?cleanId(main.label):'',known=code&&findVeh(code);
+  let model='',tier=0;
+  if(known&&known.model){model=known.model;tier=2;}
+  else if(car.rank[0]){tier=car.margin>=REC_HIGH?2:car.margin>=REC_MID?1:0;if(tier)model=settingModelsFor(car.rank[0].label)[0];}
+  const names=[...new Set(car.rank.slice(0,2).flatMap(r=>settingModelsFor(r.label)))];
+  return {code,sure:!!(main&&main.sure),score:main?main.score:0,model,tier,alt:names,plates:plates.length,at:Date.now()};
+}
+let batchBusy=false;
+async function readAllPending(){
+  if(batchBusy)return;
+  const todo=(S.pendingQueue||[]).filter(x=>x.type===ACTIVE_CHAT_THREAD&&x.photoId&&!x.code&&!x.sug&&PHOTOS[x.photoId]);
+  if(!todo.length){toast('Không còn ảnh nào chưa đọc');return;}
+  batchBusy=true;let n=0,found=0;
+  const btn=()=>document.getElementById('btnReadAll');
+  for(const it of todo){
+    if(btn())btn().textContent=`Đang đọc ${n+1}/${todo.length}…`;
+    if(btn())btn().disabled=true;
+    try{if(findPending(it.id)){const r=await analysePhoto(it);const cur=findPending(it.id);if(cur){cur.sug=r;if(r.code)found++;}}}
+    catch(e){console.error(e);}
+    n++;await idbPutState();
+  }
+  batchBusy=false;refresh();
+  toast(`Đã đọc ${n} ảnh, thấy biển số ở ${found} ảnh. Hãy kiểm tra trước khi dùng.`);
+}
+function useSuggestion(id){
+  const it=findPending(id);if(!it||!it.sug)return;
+  if(it.sug.code){it.code=it.sug.code;it.photoOnly=false;}
+  if(it.sug.model){it.model=it.sug.model;ensureModel(it.sug.model);}
+  save();
+}
 const findPending=id=>(S.pendingQueue||[]).find(x=>x.id===id);
 let scanView=null;
 
@@ -4248,8 +4302,8 @@ async function openPendingPhoto(id,autoRead){
   const scan=SCANS.get(id)||{marks:[],plates:[],box:null,source:'full',car:null,msg:''};
   SCANS.set(id,scan);
   const view=scanView={id,root,q,bmp,cv,scan,modelTouched:!!item.model};
-  q('Code').value=item.code||(scan.plates[0]?scan.plates[0].label:'');
-  fillScanModels(view,item.model||'');
+  q('Code').value=item.code||(scan.plates[0]?scan.plates[0].label:'')||(item.sug&&item.sug.code)||'';
+  fillScanModels(view,item.model||(item.sug&&item.sug.model)||'');
   paintScan(view);renderScanResult(view);suggestScanModel(view);
   q('Code').addEventListener('input',()=>renderScanNear(view));
   q('Code').addEventListener('change',()=>suggestScanModel(view));
