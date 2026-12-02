@@ -1085,7 +1085,8 @@ const camEl=id=>document.getElementById(id);
 
 function openCamera(){
   closeModal();closeSearch();
-  CAM.open=true;CAM.mode=ACTIVE_CHAT_THREAD==='export'?'export':'import';CAM.shots=[];
+  CAM.open=true;CAM.shots=[];pushLayer();
+  CAM.mode=ACTIVE_CHAT_THREAD==='export'?'export':ACTIVE_CHAT_THREAD==='import'?'import':(()=>{try{return localStorage.getItem('cam_mode')==='export'?'export':'import';}catch(e){return 'import';}})();
   camEl('cam').classList.remove('hidden');
   document.activeElement&&document.activeElement.blur();
   renderCamMode();renderCamStrip();closeCamPreview();
@@ -1194,13 +1195,16 @@ function addImageFiles(files){
 async function openCamPreview(key){
   const shot=CAM.shots.find(s=>s.key===key);if(!shot)return;
   const box=camEl('camPreview'),img=box.querySelector('img');
+  if(!CAM.previewLayer){CAM.previewLayer=true;pushLayer();}
   box.dataset.shot=key;img.src=shot.thumb;box.classList.remove('hidden');
   const item=(S.pendingQueue||[]).find(x=>x.id===shot.itemId);
   const p=item&&await getPhotoBlob(item.photoId);
   if(p&&box.dataset.shot===key&&!box.classList.contains('hidden')){CAM.previewUrl=URL.createObjectURL(p.blob);img.src=CAM.previewUrl;}
 }
-function closeCamPreview(){
-  const box=camEl('camPreview');box.classList.add('hidden');box.dataset.shot='';
+function closeCamPreview(fromBack){
+  const box=camEl('camPreview');
+  if(!fromBack&&box.dataset.shot&&CAM.previewLayer){CAM.previewLayer=false;popLayer();}
+  box.classList.add('hidden');box.dataset.shot='';
   if(CAM.previewUrl){URL.revokeObjectURL(CAM.previewUrl);CAM.previewUrl='';}
 }
 function deleteShot(key){
@@ -1210,10 +1214,11 @@ function deleteShot(key){
   if(shot.itemId){dropPending(x=>x.id===shot.itemId);idbPutState();refresh();}
   closeCamPreview();renderCamStrip();toast('Đã xóa ảnh vừa chụp');
 }
-function closeCamera(){
+function closeCamera(fromBack){
   if(!CAM.open)return;
   CAM.open=false;CAM.token++;
-  closeCamPreview();stopCamStream();
+  closeCamPreview(fromBack);stopCamStream();
+  if(!fromBack)popLayer();
   camEl('cam').classList.add('hidden');
   const shots=CAM.shots;
   if(!shots.length)return;
@@ -1224,7 +1229,7 @@ function closeCamera(){
 function initCameraUI(){
   camEl('cam').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.mode){CAM.mode=b.dataset.mode;renderCamMode();return;}
+    if(b.dataset.mode){CAM.mode=b.dataset.mode;try{localStorage.setItem('cam_mode',CAM.mode);}catch(e){}renderCamMode();return;}
     if(b.dataset.shot){openCamPreview(b.dataset.shot);return;}
     if(b.dataset.zoom){setCamZoom(+b.dataset.zoom);return;}
     switch(b.id){
@@ -1443,7 +1448,12 @@ function renderPendingThreadBox(){
       </div>
     </div>`;
 
+  let lastDay='';
+  const dayLabel=d=>d===todayISO()?'Hôm nay':fmt(d);
   const bubblesHtml=list.map(item=>{
+    const day=item.at?isoOf(new Date(item.at)):todayISO();
+    const sep=day!==lastDay?`<div class="text-center my-2"><span class="text-[11px] text-slate-500 bg-slate-200/70 rounded-full px-3 py-0.5">${esc(dayLabel(day))}</span></div>`:'';
+    lastDay=day;
     let matchInfo=item.code?`<span style="color:#475569">${esc(idTypeLabel(item.code))}</span>`:'<span style="color:#64748B">Chưa có mã xe · ảnh đang chờ bạn xử lý</span>';
     if(!isImp&&item.code){
       const exact=findVeh(item.code);
@@ -1457,7 +1467,7 @@ function renderPendingThreadBox(){
     }
     const photo=item.photoId&&PHOTOS[item.photoId];
     const pid=esc(item.id);
-    return `
+    return sep+`
       <div class="zalo-msg-row me">
         <div class="zalo-bubble" style="min-width:240px">
           <div class="flex items-center justify-between gap-3">
@@ -1500,13 +1510,28 @@ function submitChatComposer(e){
 
 /* ================== MODAL & FORM NGHIỆP VỤ ================== */
 let modalDecisionResolve=null;
-function showModal(h){$('#modalBody').innerHTML=h;$('#modal').classList.remove('hidden');$('#modal').classList.add('flex');}
-function closeModal(){
+/* Lớp giao diện gắn với lịch sử trình duyệt: nút Quay lại của máy đóng lớp trên cùng thay vì thoát ứng dụng */
+let BACKS=0,MODAL_LAYER=false,SEARCH_LAYER=false;
+const pushLayer=()=>{try{history.pushState({layer:1},'');}catch(e){}};
+const popLayer=()=>{BACKS++;try{history.back();}catch(e){BACKS--;}};
+window.addEventListener('popstate',()=>{
+  if(BACKS>0){BACKS--;return;}
+  if(CAM.open){if(!camEl('camPreview').classList.contains('hidden'))closeCamPreview(true);else closeCamera(true);}
+  else if(!$('#modal').classList.contains('hidden')){MODAL_LAYER=false;closeModal(true);}
+  else if($('#searchScreen').classList.contains('open')){SEARCH_LAYER=false;closeSearch(true);}
+});
+function showModal(h){
+  if(!MODAL_LAYER&&$('#modal').classList.contains('hidden')){MODAL_LAYER=true;pushLayer();}
+  $('#modalBody').innerHTML=h;$('#modal').classList.remove('hidden');$('#modal').classList.add('flex');}
+function dropModalLayer(){if(MODAL_LAYER){MODAL_LAYER=false;popLayer();}}
+function closeModal(fromBack){
+  if(!fromBack)dropModalLayer();
   $('#modal').classList.add('hidden');$('#modal').classList.remove('flex');
   if(modalDecisionResolve){const done=modalDecisionResolve;modalDecisionResolve=null;done(false);}
 }
 function resolveModalConfirm(value){
   const done=modalDecisionResolve;modalDecisionResolve=null;
+  dropModalLayer();
   $('#modal').classList.add('hidden');$('#modal').classList.remove('flex');
   if(done)done(!!value);
 }
@@ -1616,12 +1641,13 @@ function rememberSearch(word,car){
 const isSearchOpen=()=>$('#searchScreen').classList.contains('open');
 function openSearch(q){
   SQ.tab='all';SQ.edit=false;
+  if(!SEARCH_LAYER){SEARCH_LAYER=true;pushLayer();}
   $('#searchScreen').classList.add('open');
   const i=$('#searchInput');i.value=typeof q==='string'?q:'';
   renderSearch();
   i.focus();
 }
-function closeSearch(){$('#searchScreen').classList.remove('open');}
+function closeSearch(fromBack){if(!fromBack&&SEARCH_LAYER){SEARCH_LAYER=false;popLayer();}$('#searchScreen').classList.remove('open');}
 function submitSearch(e){
   e.preventDefault();
   const q=$('#searchInput').value;
@@ -4176,10 +4202,14 @@ async function openPendingPhoto(id,autoRead){
   let bmp;
   try{bmp=await decodeImage(stored.blob);}catch(e){toast(e.message);return;}
   const imp=item.type==='import';
+  const pend=(S.pendingQueue||[]).filter(x=>x.type===item.type&&x.photoId&&PHOTOS[x.photoId]),pos=Math.max(0,pend.findIndex(x=>x.id===id));
   showModal(`<div class="p-3 sm:p-4 space-y-3" id="scanRoot">
     <div class="flex items-center justify-between gap-2">
       <div><b class="text-base">Ảnh chờ ${imp?'NHẬP':'XUẤT'}</b><div class="text-xs text-slate-500">Chụp lúc ${esc(pendingTime(item))} · ảnh chỉ lưu trên máy này</div></div>
-      <button type="button" class="btn btn-sm min-w-11 min-h-11" data-s="close" aria-label="Đóng">✕</button>
+      <div class="flex items-center gap-1">
+        ${pend.length>1?`<button type="button" class="btn btn-sm min-w-11 min-h-11" data-s="prev" aria-label="Ảnh trước">‹</button><span class="text-xs text-slate-500 tabular-nums">${pos+1}/${pend.length}</span><button type="button" class="btn btn-sm min-w-11 min-h-11" data-s="next" aria-label="Ảnh sau">›</button>`:''}
+        <button type="button" class="btn btn-sm min-w-11 min-h-11" data-s="close" aria-label="Đóng">✕</button>
+      </div>
     </div>
     <canvas id="scanCanvas" class="scan-canvas" aria-label="Ảnh xe"></canvas>
     <div class="flex flex-wrap items-center gap-2">
@@ -4203,7 +4233,7 @@ async function openPendingPhoto(id,autoRead){
       <div id="scanTeachMsg" class="text-xs text-slate-600" role="status"></div>
     </div>
     <div class="grid grid-cols-2 gap-2 pt-1">
-      <button type="button" class="btn min-h-11" data-s="save">💾 Lưu, tiếp tục treo</button>
+      <button type="button" class="btn min-h-11" data-s="${pend.length>1?'saveNext':'save'}">${pend.length>1?'💾 Lưu & ảnh sau ›':'💾 Lưu, tiếp tục treo'}</button>
       <button type="button" class="btn btn-primary min-h-11" data-s="confirm">✓ Mở xác nhận ${imp?'nhập':'xuất'}</button>
     </div>
     <div class="flex flex-wrap gap-2 justify-between">
@@ -4324,6 +4354,8 @@ function renderScanNear(view){
     const v=veh(n.key),a=activeOf(n.key);
     return `<button type="button" class="qchip ${cleanId(typed)===cleanId(n.key)?'on':''}" data-s="plate" data-v="${esc(n.key)}">${esc(n.key)} <span class="text-[11px]">${esc(v.model||'—')} · ${a?esc(posLabel(a.pos)):'đã xuất'}${n.rank?' · gần khớp':''}</span></button>`;
   }).join(''):'';
+  const dup=item.type==='import'&&cleanId(typed).length>=6&&activeOf(findVeh(cleanId(typed))?.key||'');
+  q('Near').insertAdjacentHTML('afterbegin',dup?`<div class="w-full text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">⚠️ Xe ${esc(dup.key)} đang trong bãi tại ${esc(posLabel(dup.pos))}. Kiểm tra lại biển số hoặc chuyển sang chờ xuất.</div>`:'');
   const verdict=carVerdict(view);
   q('CarBox').classList.toggle('hidden',!scan.car);
   if(!scan.car)return;
@@ -4366,6 +4398,11 @@ function scanClick(view,e){
   if(act==='close'){closeModal();return;}
   if(!item){closeModal();toast('Mục chờ không còn tồn tại');return;}
   if(act==='read')runScan(view);
+  else if(act==='prev'||act==='next'){
+    const pend=(S.pendingQueue||[]).filter(x=>x.type===item.type&&x.photoId&&PHOTOS[x.photoId]),i=pend.findIndex(x=>x.id===id);
+    const to=pend[(i+(act==='next'?1:-1)+pend.length)%pend.length];
+    if(to&&to.id!==id&&saveScanItem(view))openPendingPhoto(to.id);
+  }
   else if(act==='plate'){q('Code').value=b.dataset.v;renderScanNear(view);suggestScanModel(view);}
   else if(act==='model'){view.modelTouched=true;fillScanModels(view,b.dataset.v);q('TeachMsg').textContent='';}
   else if(act==='draw'){
@@ -4375,6 +4412,10 @@ function scanClick(view,e){
   }
   else if(act==='teach')teachScan(view).catch(err=>{console.error(err);q('TeachMsg').textContent='Không học được ảnh này.';});
   else if(act==='save'){if(saveScanItem(view)){closeModal();switchChatThread(item.type);toast('Đã lưu vào danh sách chờ');}}
+  else if(act==='saveNext'){
+    const pend=(S.pendingQueue||[]).filter(x=>x.type===item.type&&x.photoId&&PHOTOS[x.photoId]),i=pend.findIndex(x=>x.id===id),to=pend[(i+1)%pend.length];
+    if(saveScanItem(view)){if(to&&to.id!==id)openPendingPhoto(to.id,false);else{closeModal();switchChatThread(item.type);}}
+  }
   else if(act==='confirm'){if(saveScanItem(view)){closeModal();proceedPendingItem(id);}}
   else if(act==='move'){
     if(!saveScanItem(view))return;
